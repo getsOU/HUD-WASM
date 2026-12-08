@@ -1,3 +1,4 @@
+import {sdkToolPath} from './sdk-tool.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -5,7 +6,7 @@ import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
-const sdkTool = path.resolve("artifacts/published-sdk-tools/.store/sou.hud.tool/0.3.0-preview.9/sou.hud.tool/0.3.0-preview.9/tools/net10.0/any/SOU.Hud.Tool.dll");
+const sdkTool = path.resolve(sdkToolPath);
 const packagePath = path.resolve(process.argv[2] ?? 'artifacts/recording-push-2026-11-10/package');
 const source = JSON.parse(await readFile('tests/fixtures/recording-showcase.json', 'utf8'));
 const fixture = source.recordingSnapshot;
@@ -88,6 +89,11 @@ try {
     const sections = ['recordingEconomy', 'recordingCompare', 'recordingSides', 'recordingMultikills', 'recordingBuys', 'recordingEvidence'];
     for (let i = 0; i < views.length; i++) {
         await visit(views[i]); await expectText('EXAMPLE DATA');
+        if(views[i]==='team-economy') {
+            const last=fixture.roundHistory.rounds.at(-1).checkpoints.find(c=>c.kind==='freezeLast');
+            const expected=['example-alpha','example-bravo'].map(id=>'$'+last.players.filter(p=>p.teamId===id).reduce((sum,p)=>sum+p.money+p.equipmentValue,0).toLocaleString('en-US'));
+            await until(async()=>JSON.stringify(await hud.locator('.economy-headline strong').allTextContents())===JSON.stringify(expected));
+        }
         assert.equal(await hud.locator('.recording-scene').getAttribute('data-state'), 'available');
         assert.equal(await hud.locator('.recorded-name b').count(), 0, 'names render only as text');
         await fit(); await hud.screenshot({ path: path.join(scratch, `${views[i]}-1920.png`) });
@@ -131,10 +137,38 @@ try {
     const lower = structuredClone(fixture);
     for (const c of lower.roundHistory.rounds[1].checkpoints) for (const p of c.players) p.equipmentValue=100;
     await push(lower); await until(async () => (await hud.locator('.economy-headline strong').first().textContent()) === '$200');
+    const combined=structuredClone(fixture);
+    for(const c of combined.roundHistory.rounds[1].checkpoints)for(const p of c.players){p.money=100;p.equipmentValue=200;}
+    await panel('recordingEconomy',{metric:'combined',round:'2',phase:'freezeLast'});await push(combined);
+    await until(async()=>(await hud.locator('.economy-headline strong').allTextContents()).every(v=>v==='$600'));
+    assert.equal(await hud.locator('.economy-view .cast-caption').count(),0);
+    assert.equal(await hud.locator('.economy-headline small, .chart-coverage, .economy-chart .chart-small').count(),0,'equal Wingman-size samples need no player counters');
+    for(const n of [3,5]){
+        const mode=structuredClone(combined);
+        for(const c of mode.roundHistory.rounds[1].checkpoints)c.players=['example-alpha','example-bravo'].flatMap(id=>{
+            const basis=c.players.filter(p=>p.teamId===id);
+            return Array.from({length:n},(_,i)=>({...basis[i%basis.length],steamId:String(BigInt(basis[0].steamId)+100000n+BigInt(i)*100n)}));
+        });
+        await push(mode);await until(async()=>await hud.locator('.economy-headline strong').first().textContent()==='$'+(n*300).toLocaleString('en-US'));
+        assert.equal(await hud.locator('.economy-headline small, .chart-coverage, .economy-chart .chart-small').count(),0,'equal 3v3/5v5 samples need no counters');
+    }
+    const unequal=structuredClone(combined);
+    for(const c of unequal.roundHistory.rounds[1].checkpoints){let bravo=0;c.players=c.players.filter(p=>p.teamId!=='example-bravo'||bravo++===0);}
+    await push(unequal);await until(async()=>await hud.locator('.economy-headline small').count()===2);
+    assert.deepEqual((await hud.locator('.economy-headline small').allTextContents()).map(t=>t.trim()),['2/2 PLAYERS','1/1 PLAYERS']);
+    assert.equal(await hud.locator('.chart-coverage[data-round="2"]').count(),2);
+    assert.equal(await hud.locator('.chart-coverage[data-round="1"]').count(),0,'normal historical rounds stay clean');
+
+    for(const c of combined.roundHistory.rounds[1].checkpoints)c.players[0].equipmentValue=null;
+    await push(combined);await until(async()=>await hud.locator('.economy-headline strong').first().textContent()==='\u2014');
+    assert.equal(await hud.locator('.economy-headline small').count(),2,'unequal known-value coverage remains an exception');
+    await panel('recordingEconomy',{metric:'equipment'});
+    console.log('PASS default combined metric, missing-component gaps and player counters only for unequal samples (2v2/3v3/5v5)');
     const pending = structuredClone(fixture);
     pending.roundHistory.rounds[5].checkpoints = pending.roundHistory.rounds[5].checkpoints.filter(c => ['freezeStart','freezeLast'].includes(c.kind));
     await panel('recordingEconomy', { round: '', phase:'freezeLast' }); await push(pending);
-    await hud.locator('.cast-caption').filter({ hasText: 'ROUND 5' }).waitFor();
+    await until(async()=>await hud.locator('.chart-point[data-round="5"]').count()===2);
+    assert.equal(await hud.locator('.economy-view .cast-caption').count(),0,'economy output hides metric and checkpoint captions');
     assert.equal(await hud.locator('.chart-point[data-round="6"]').count(),0);
     await panel('recordingEconomy', { round:'6' });
     assert.equal(await hud.locator('.chart-point[data-round="6"]').count(),0);

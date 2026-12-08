@@ -1,0 +1,6 @@
+{
+  "sdkVersion": "0.3.0-preview.10-visibility.1",
+  "toolPath": "artifacts/sdk-visibility-local-2026-11-19/tool/tools/net10.0/any/SOU.Hud.Tool.dll",
+  "bundleSha256": "f8f38e1dbaeb6ab9d7f666d9e5e4b92b2b699e08f74fbd2a36fc8ce512066822",
+  "requiredLocalHost": "0.3.47-hud-visibility-local"
+}

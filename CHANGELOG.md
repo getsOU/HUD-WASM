@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+- Keep logo-free live matchbar team names beside centered series markers, with up to two bounded lines and mirrored placement on the right. Handle failed logo loads with the same fallback and preserve score/timer geometry.
+- Enlarge live killfeed text, weapon icons, modifiers and row height by approximately 46%, with clearer spacing between events.
+
+- Keep bundled decorative agent portraits in both camera rosters when GSI, player side or observer digit is missing; preserve configured photos and regular agent selection.
+
+- Preserve authorized camera iframe identities across statistics-session resets and temporarily missing observed players during demo seeks; retain match, map, viewer and permission cleanup.
+
+- Accept only the exact root-relative local playercam viewer URL alongside approved legacy HTTPS viewers; reuse the existing authorized camera pool without HUD-side transport or delay.
+
+- Use the same white sOU logo image as the matchbar in every subview header, retaining custom broadcast-logo overrides.
+
+- Bundle static OFL-licensed fonts for every HUD text role, including cards, subviews, matchbar, radar and loading/error messages, instead of depending on installed system fonts.
+
+- Hide routine Economy player counters for equal team samples; show them only for differing player counts or known-value coverage.
+
+- Default Team Economy to combined money and equipment value; retain explicitly configured individual metrics.
+
+- Add a combined money and equipment value metric to Team Economy and remove the broadcast metric/checkpoint captions.
+
+- Integrate the local visibility SDK 0.3.0-preview.10-visibility.1, retain strict SDK display time across suspension, and validate the packaged runtime stamp with the matching local tool.
+
+- Add full-screen roster views following the left/right match-team selection, with two balanced camera rows and one shared warm pool across live and roster scenes.
+- Allow authorized roster cameras before GSI/game data arrives while retaining session readiness, match binding and URL restrictions.
+- Keep up to ten allowlisted current-match playercam receivers warm in live observer output, switch visibility on player cuts, and retain the existing image/agent fallback behind transparent receivers.
+- Preserve known kit data from the same observed defuser when the roster value is unknown, and refresh late kit updates during countdown-based defuse states.
+
 ## 0.4.52 - 2026-11-17
 
 - Share the live HUD competition logo and rotating sponsors across all 13 subviews, aligned inside their headers and controlled by the existing branding panels.

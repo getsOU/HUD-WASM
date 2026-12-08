@@ -2,7 +2,7 @@
 
 The HUD uses one local Lucide/custom-outline icon system across live player/observer cards, killfeed, round history, inventory and presentation cards. Six utility outlines and separate round/magazine symbols follow the same design. Original firearm/knife silhouettes stay white; C4 shares the matchbar bomb outline; dynamic radar artwork remains unchanged. See the [complete mapping and design rules](docs/icon-system.md).
 
-Card typography remains **Bahnschrift Condensed**. An explicit local variable-font face selects the installed Windows `Bahnschrift` with its weight/width ranges and `font-stretch: condensed`, avoiding different instance-name matching in Firefox and Chromium. No font binaries are bundled or downloaded by the HUD; the existing fallback stack applies where Bahnschrift is unavailable. Segoe UI, Impact and radar typography retain their existing roles.
+All HUD typography is self-hosted: static **Barlow Condensed** replaces Bahnschrift Condensed, **Barlow** replaces Segoe UI, **Anton** replaces Impact, and **Arimo** supplies the Arial-compatible radar role. No installed fonts, variable-font axes or remote font services are used. OFL-1.1 licenses and pinned source/hash records ship in `LICENSES/`; see [font integration and verification](docs/fonts.md). Browser rasterization can still differ slightly.
 
 The observer strip shows the name and armor/HP above, with kills/deaths, a larger bounded white weapon and ammunition on the existing lower row. Weapon and ammo form a close group on the right, with more space to kills/deaths; loaded rounds have a cartridge icon and reserve has a magazine icon. Unknown ammunition fields are omitted individually; a real zero stays visible. Known armor is a white Kevlar/helmet icon immediately left of numeric HP, with no health icon or armor amount. All numbers remain white.
 
@@ -118,6 +118,8 @@ Preview activation requires **Debug compilation**, **loopback hostname** and an 
 
 ## Code structure
 
+The offline radar authoring workflow lives in the separate [sOU CS2 Radar Generator](https://github.com/getsOU/sOU-CS2-Radar-Generator) repository.
+
 Production uses one SDK-owned v3 session through `AddSouHud` and `SouHudHost`. `SelectedHudRegion` subscribes to explicit dependencies with the SDK's `Observe` API. Radar positions, individual player cards, the observer, score/header, round history, map series, killfeed, sponsors and production controls have separate selections. A pose update does not invalidate player cards or the scoreboard; ammunition updates affect its card and, when relevant, the observer. Roster children are keyed by the actual opaque SDK roster keys.
 
 The Display panel's **Playercards horizontal** checkbox provides an alternative live composition: five compact cards per team along the bottom, with the observed-player card in the center. It preserves team colors, portrait/agent fallback, condition animations, health and active-player highlighting. Unchecked or missing keeps the original vertical layout; switching only changes layout styles and preserves the player-card elements.
@@ -201,7 +203,7 @@ Live and full map series display the explicit pick team from the corresponding v
 
 ## Original radar numerals (0.4.3)
 
-Player dots and upright labels use Boltobserv's original Arial bold font, 5.6-unit boxes, 4.8-unit text (5 for the observed player), 5.6-unit line height and shared height scaling. The radar container replaces the standalone radar viewport as the sizing reference. Labels stay centered and do not rotate with the direction marker. WASM uses a separate HTML marker layer, matching the original and React. Dead players have tombstones without numbers; observer slot 0 remains 0.
+Player dots and upright labels use bundled Arimo Bold in place of Boltobserv's Arial bold role, retaining 5.6-unit boxes, 4.8-unit text (5 for the observed player), 5.6-unit line height and shared height scaling. The radar container replaces the standalone radar viewport as the sizing reference. Labels stay centered and do not rotate with the direction marker. WASM uses a separate HTML marker layer, matching the original and React. Dead players have tombstones without numbers; observer slot 0 remains 0.
 
 ## Original CS2 icons (0.4.4)
 

@@ -33,6 +33,12 @@ internal static class BombProgressTests
         check(View(BombStatus.Defusing, 2.5, true) is { Kit: true, Icon: "kit", Progress: 0.5 }
             && View(BombStatus.Defusing, 5, false) is { Kit: false, Icon: "hand", Progress: 0.5 }, "kit and bare-hand defuses use distinct symbols and the correct five/ten-second progress scale");
         check(View(BombStatus.Defusing, 2.5) is { Kit: null, Icon: "defuse", Progress: null }, "an unknown defuser kit is not inferred from a teammate or a short remaining countdown");
+        var partialDefuser = Context(BombStatus.Defusing, 5);
+        var observedDefuser = partialDefuser.Game!.Players[0] with { DefuseKit = false };
+        check(BombClockView.From(partialDefuser with { Snapshot = partialDefuser.Snapshot! with { Game = partialDefuser.Game with { ObservedPlayer = observedDefuser } } }) is { Kit: false, Icon: "hand", Progress: 0.5 },
+            "known no-kit data from the same observed defuser fills an unknown roster kit without losing supplied timing");
+        check(BombClockView.From(partialDefuser with { Snapshot = partialDefuser.Snapshot! with { Game = partialDefuser.Game with { ObservedPlayer = observedDefuser with { SteamId = "other" } } } }) is { Kit: null, Progress: null },
+            "an unrelated observed player cannot determine the defuser kit");
         var missingActor = Context(BombStatus.Defusing, 2.5, true);
         check(BombClockView.From(missingActor with { Snapshot = missingActor.Snapshot! with { Game = missingActor.Game! with { Bomb = missingActor.Game!.Bomb! with { PlayerSteamId = "missing" } } } }) is { Kit: null, Progress: null }, "missing actor identity does not borrow the observed player's or another CT's kit");
         var halfway = Context(BombStatus.Planting, 3.2);

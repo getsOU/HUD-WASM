@@ -23,17 +23,20 @@
         }
         @foreach (var point in Lines.FirstOrDefault().Points ?? [])
         {
-            @if ((point.Round - First) % Stride == 0 || point.Round == Last)
+            @if (IsLabelled(point.Round))
             {
                 <g><text x="@X(point.Round)" y="368" text-anchor="middle" class="chart-round">@point.Round</text></g>
+                @if (ShowCoverage(point.Round))
+                {
                 @for (var index = 0; index < Lines.Length; index++)
                 {
                     var coverage = Lines[index].Points.FirstOrDefault(p => p.Round == point.Round);
-                    <g><text x="@X(point.Round)" y="@(410 + index * 30)" text-anchor="middle" class="chart-coverage chart-team-@index">@(coverage is null ? "—" : $"{coverage.Known}/{coverage.Observed}")</text></g>
+                    <g><text x="@X(point.Round)" y="@(410 + index * 30)" text-anchor="middle" class="chart-coverage chart-team-@index" data-round="@point.Round">@(coverage is null ? "—" : $"{coverage.Known}/{coverage.Observed}")</text></g>
+                }
                 }
             }
         }
-        <g><text x="4" y="368" class="chart-round">@Locale["round"]</text><text x="4" y="408" class="chart-small">@Locale["players"]</text></g>
+        <g><text x="4" y="368" class="chart-round">@Locale["round"]</text>@if (HasCoverage) { <g><text x="4" y="408" class="chart-small">@Locale["players"]</text></g> }</g>
         @if (!Lines.SelectMany(l => l.Points).Any(p => p.Value.HasValue)) { <g><text x="720" y="195" text-anchor="middle" class="chart-no-values">@Locale["noValues"]</text></g> }
     </svg>
 </div>
@@ -44,6 +47,9 @@
     private int First => Lines.SelectMany(l => l.Points).MinBy(p => p.Round)?.Round ?? 1;
     private int Last => Lines.SelectMany(l => l.Points).MaxBy(p => p.Round)?.Round ?? 2;
     private int Stride => Math.Max(1, (Last - First + 13) / 14);
+    private bool IsLabelled(int round) => (round - First) % Stride == 0 || round == Last;
+    private bool ShowCoverage(int round) => DifferentPlayerCounts(Lines.Select(line => line.Points.FirstOrDefault(p => p.Round == round)));
+    private bool HasCoverage => Lines.FirstOrDefault().Points?.Any(p => IsLabelled(p.Round) && ShowCoverage(p.Round)) == true;
     private string X(int round) => (90 + (round - First) * 1270.0 / Math.Max(1, Last - First)).ToString("0.##", CultureInfo.InvariantCulture);
     private string Y(int value) => (330 - value * 288.0 / Maximum).ToString("0.##", CultureInfo.InvariantCulture);
 }

@@ -1,10 +1,106 @@
-// Keep the selected Windows typeface. The explicit variable-face descriptors
-// avoid browser-dependent matching of the "Bahnschrift Condensed" instance name.
+// Static, bundled OFL faces: no installed-font matching or variable width axes.
 @font-face {
-    font-family: "sOU Bahnschrift";
-    src: local("Bahnschrift");
+    font-family: "sOU Barlow";
+    src: url("assets/fonts/Barlow-Regular.ttf") format("truetype");
     font-style: normal;
-    font-weight: 300 700;
-    font-stretch: 75% 100%;
-    font-display: swap;
+    font-weight: 400;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU Barlow";
+    src: url("assets/fonts/Barlow-Medium.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 500;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU Barlow";
+    src: url("assets/fonts/Barlow-SemiBold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 600;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU Barlow";
+    src: url("assets/fonts/Barlow-Bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU Barlow";
+    src: url("assets/fonts/Barlow-ExtraBold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 800;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU Barlow";
+    src: url("assets/fonts/Barlow-Black.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 900;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU BarlowCondensed";
+    src: url("assets/fonts/BarlowCondensed-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU BarlowCondensed";
+    src: url("assets/fonts/BarlowCondensed-Medium.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 500;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU BarlowCondensed";
+    src: url("assets/fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 600;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU BarlowCondensed";
+    src: url("assets/fonts/BarlowCondensed-Bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU BarlowCondensed";
+    src: url("assets/fonts/BarlowCondensed-ExtraBold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 800;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU BarlowCondensed";
+    src: url("assets/fonts/BarlowCondensed-Black.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 900;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU Anton";
+    src: url("assets/fonts/Anton-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU Arimo";
+    src: url("assets/fonts/Arimo-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+}
+@font-face {
+    font-family: "sOU Arimo";
+    src: url("assets/fonts/Arimo-Bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: block;
 }

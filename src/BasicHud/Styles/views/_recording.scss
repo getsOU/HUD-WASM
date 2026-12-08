@@ -14,9 +14,8 @@
     gap: 1em;
     color: #fff;
     background: linear-gradient(125deg, #071c50f5, #0b1730f5 62%, #14233af5);
-    font-family:
-        "sOU Bahnschrift", "Bahnschrift Condensed", "Arial Narrow", sans-serif;
-    font-stretch: condensed;
+    font-family: "sOU BarlowCondensed", sans-serif;
+    font-stretch: normal;
     overflow: hidden;
     pointer-events: none;
     &::before {
@@ -61,8 +60,14 @@
         align-items: center;
     }
     .recording-wordmark {
-        font-family: Impact, sans-serif;
-        font-size: 2em;
+        display: block;
+        width: 4em;
+        height: 1.15em;
+        object-fit: contain;
+    }
+    .recording-wordmark[data-image-fallback="true"] {
+        object-fit: cover;
+        filter: brightness(0) invert(1);
     }
     .recording-mark .branding {
         margin: 0;
@@ -264,7 +269,7 @@
         color: var(--cast-muted);
     }
     .evidence {
-        font-family: "Segoe UI", sans-serif;
+        font-family: "sOU Barlow", sans-serif;
         display: inline-flex;
         align-items: center;
         gap: 0.35em;
@@ -744,14 +749,18 @@
         gap: 0.6em;
         min-width: 0;
     }
-    .recorded-team > div { min-width: 0; }
+    .recorded-team > div {
+        min-width: 0;
+    }
     .recorded-team .recorded-team-logo {
         width: 2.2em;
         height: 2.2em;
         object-fit: contain;
         flex: 0 0 2.2em;
     }
-    .force-assessment .recorded-team { flex: 1; }
+    .force-assessment .recorded-team {
+        flex: 1;
+    }
     .force-assessment .recorded-team-name {
         color: var(--side);
         overflow-wrap: anywhere;
@@ -760,7 +769,10 @@
         -webkit-line-clamp: 2;
         overflow: hidden;
     }
-    .force-assessment .force-details { flex: 1; min-width: 0; }
+    .force-assessment .force-details {
+        flex: 1;
+        min-width: 0;
+    }
     .force-side {
         color: var(--side);
         font-size: 1.4em;
@@ -1393,7 +1405,9 @@
     letter-spacing: 0.1em;
     z-index: 2;
 }
-.recording-scene.recording-stale .recording-stage { opacity: 0.7; }
+.recording-scene.recording-stale .recording-stage {
+    opacity: 0.7;
+}
 .recording-scene .evidence-movements {
     grid-column: 1 / -1;
     display: flex;

@@ -1,11 +1,108 @@
 /* Generated from Styles/hud.scss. Edit SCSS and run npm run styles:build. */
 @font-face {
-  font-family: "sOU Bahnschrift";
-  src: local("Bahnschrift");
+  font-family: "sOU Barlow";
+  src: url("assets/fonts/Barlow-Regular.ttf") format("truetype");
   font-style: normal;
-  font-weight: 300 700;
-  font-stretch: 75% 100%;
-  font-display: swap;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU Barlow";
+  src: url("assets/fonts/Barlow-Medium.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU Barlow";
+  src: url("assets/fonts/Barlow-SemiBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU Barlow";
+  src: url("assets/fonts/Barlow-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU Barlow";
+  src: url("assets/fonts/Barlow-ExtraBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 800;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU Barlow";
+  src: url("assets/fonts/Barlow-Black.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU BarlowCondensed";
+  src: url("assets/fonts/BarlowCondensed-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU BarlowCondensed";
+  src: url("assets/fonts/BarlowCondensed-Medium.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU BarlowCondensed";
+  src: url("assets/fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU BarlowCondensed";
+  src: url("assets/fonts/BarlowCondensed-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU BarlowCondensed";
+  src: url("assets/fonts/BarlowCondensed-ExtraBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 800;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU BarlowCondensed";
+  src: url("assets/fonts/BarlowCondensed-Black.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU Anton";
+  src: url("assets/fonts/Anton-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU Arimo";
+  src: url("assets/fonts/Arimo-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "sOU Arimo";
+  src: url("assets/fonts/Arimo-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
 }
 .hud.scene-live {
   /* Cast reference layout. Geometry uses a 1920 x 1080 canvas; game artwork stays original.
@@ -122,8 +219,8 @@
   padding: 0.15cqw 0.45cqw;
   color: #102137;
   background: var(--side);
-  font: 700 1cqw/1.15 "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-  font-stretch: condensed;
+  font: 700 1cqw/1.15 "sOU BarlowCondensed", sans-serif;
+  font-stretch: normal;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
@@ -173,8 +270,8 @@
   margin: 0;
   height: 100%;
   padding: 0;
-  font: 700 var(--card-name-size)/1.1 "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-  font-stretch: condensed;
+  font: 700 var(--card-name-size)/1.1 "sOU BarlowCondensed", sans-serif;
+  font-stretch: normal;
   background: var(--side);
   color: #17283b;
 }
@@ -185,8 +282,8 @@
   align-content: center;
   min-width: 0;
   padding-inline: 0.35cqw 0;
-  font-family: "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-  font-stretch: condensed;
+  font-family: "sOU BarlowCondensed", sans-serif;
+  font-stretch: normal;
 }
 .hud.scene-live .roster .player-name {
   font-family: inherit;
@@ -263,8 +360,8 @@
 }
 .hud.scene-live .roster .card-health {
   min-inline-size: 3ch;
-  font-family: "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-  font-stretch: condensed;
+  font-family: "sOU BarlowCondensed", sans-serif;
+  font-stretch: normal;
   font-size: 1.9cqw;
   font-weight: 700;
   color: #fff;
@@ -380,6 +477,10 @@
 .hud.scene-live .killfeed {
   right: 0.8%;
   top: 8cqw;
+  gap: 0.22cqw;
+}
+.hud.scene-live .kill-event {
+  font-size: 0.95em;
 }
 .hud.scene-live .signature {
   display: none;
@@ -445,6 +546,24 @@
 }
 .hud.scene-live .team-heading:not(:has(.team-logo)) .team-name {
   font-size: 0.8cqw;
+  flex: 1 1 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+  text-align: left;
+}
+.hud.scene-live .team-heading:not(:has(.team-logo)) .team-identity {
+  flex-direction: row;
+  gap: 0.3cqw;
+}
+.hud.scene-live .team-heading.t:not(:has(.team-logo)) .team-identity {
+  flex-direction: row-reverse;
+}
+.hud.scene-live .team-heading.t:not(:has(.team-logo)) .team-name {
+  text-align: right;
 }
 .hud.scene-live .team-heading .team-logo {
   width: 3.2cqw;
@@ -462,6 +581,7 @@
   align-items: center;
 }
 .hud.scene-live .team-heading .series-wins {
+  flex: 0 0 auto;
   height: auto;
   display: flex;
   flex-direction: column;
@@ -477,7 +597,7 @@
   background: #fff;
 }
 .hud.scene-live .score {
-  font-family: Impact, "Arial Narrow", sans-serif;
+  font-family: "sOU Anton", sans-serif;
   font-size: 2.65cqw;
   font-weight: 400;
   color: #fff;
@@ -739,8 +859,8 @@
   width: auto;
   height: auto;
   min-width: 0;
-  font-family: "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-  font-stretch: condensed;
+  font-family: "sOU BarlowCondensed", sans-serif;
+  font-stretch: normal;
   font-size: 0.95cqw;
   line-height: 1.1;
   text-transform: uppercase;
@@ -792,8 +912,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45cqw;
-  font: 700 0.9cqw/1 "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-  font-stretch: condensed;
+  font: 700 0.9cqw/1 "sOU BarlowCondensed", sans-serif;
+  font-stretch: normal;
   white-space: nowrap;
 }
 .hud.scene-live .observed .ammo-part {
@@ -821,8 +941,8 @@
   padding: 0;
   background: transparent;
   color: #fff;
-  font: 700 1.15cqw/1 "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-  font-stretch: condensed;
+  font: 700 1.15cqw/1 "sOU BarlowCondensed", sans-serif;
+  font-stretch: normal;
   text-align: right;
 }
 
@@ -1815,7 +1935,8 @@
 }
 
 :root {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "sOU Barlow", sans-serif;
+  font-synthesis: none;
   color: #f5f5f7;
   --utility-height: min(0.833333vw, 1.481481vh);
   --ct: #79c7ff;
@@ -1878,6 +1999,13 @@ body,
   letter-spacing: 0.12em;
   color: #b2bfce;
   text-transform: uppercase;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 .local-image {
@@ -2696,10 +2824,10 @@ body,
   justify-content: center;
   background: none;
   color: black;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "sOU Arimo", sans-serif;
   font-size: 4.8cqw;
   font-weight: 700;
-  font-synthesis: weight;
+  font-synthesis: none;
   font-variant-numeric: normal;
   line-height: 5.6cqw;
   text-shadow: 0 0 1.2cqw rgba(255, 255, 255, 0.2);
@@ -2711,7 +2839,7 @@ body,
 }
 
 .radar-site {
-  font: 800 5px/6px Arial, sans-serif;
+  font: 800 5px/6px "sOU Arimo", sans-serif;
   color: #ffe1a2;
   text-shadow: 0 0 1px #101820;
   text-align: center;
@@ -3538,7 +3666,7 @@ body,
   color: #ddd;
   background: #111925;
   padding: 0.5em 1em;
-  font: 14px "Segoe UI", Arial, sans-serif;
+  font: 14px "sOU Barlow", sans-serif;
 }
 
 #blazor-error-ui {
@@ -3549,7 +3677,7 @@ body,
   background: #6f241e;
   color: #fff;
   padding: 12px;
-  font: 14px "Segoe UI", Arial, sans-serif;
+  font: 14px "sOU Barlow", sans-serif;
 }
 
 #blazor-error-ui button {
@@ -4273,8 +4401,8 @@ body,
   gap: 1em;
   color: #fff;
   background: linear-gradient(125deg, rgba(7, 28, 80, 0.9607843137), rgba(11, 23, 48, 0.9607843137) 62%, rgba(20, 35, 58, 0.9607843137));
-  font-family: "sOU Bahnschrift", "Bahnschrift Condensed", "Arial Narrow", sans-serif;
-  font-stretch: condensed;
+  font-family: "sOU BarlowCondensed", sans-serif;
+  font-stretch: normal;
   overflow: hidden;
   pointer-events: none;
 }
@@ -4320,8 +4448,14 @@ body,
   align-items: center;
 }
 .recording-scene .recording-wordmark {
-  font-family: Impact, sans-serif;
-  font-size: 2em;
+  display: block;
+  width: 4em;
+  height: 1.15em;
+  object-fit: contain;
+}
+.recording-scene .recording-wordmark[data-image-fallback=true] {
+  object-fit: cover;
+  filter: brightness(0) invert(1);
 }
 .recording-scene .recording-mark .branding {
   margin: 0;
@@ -4523,7 +4657,7 @@ body,
   color: var(--cast-muted);
 }
 .recording-scene .evidence {
-  font-family: "Segoe UI", sans-serif;
+  font-family: "sOU Barlow", sans-serif;
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
@@ -5682,8 +5816,8 @@ body,
   color: #fff;
   background: transparent;
   border: 0;
-  font-family: "sOU Bahnschrift", "Bahnschrift Condensed", "Arial Narrow", sans-serif;
-  font-stretch: condensed;
+  font-family: "sOU BarlowCondensed", sans-serif;
+  font-stretch: normal;
   overflow: hidden;
   pointer-events: none;
 }
@@ -5731,8 +5865,14 @@ body,
   display: none;
 }
 .broadcast-scene .recording-wordmark {
-  font-family: Impact, sans-serif;
-  font-size: 2em;
+  display: block;
+  width: 4em;
+  height: 1.15em;
+  object-fit: contain;
+}
+.broadcast-scene .recording-wordmark[data-image-fallback=true] {
+  object-fit: cover;
+  filter: brightness(0) invert(1);
 }
 .broadcast-scene .recording-kicker {
   text-transform: uppercase;
@@ -5988,7 +6128,8 @@ body,
   font-size: 0.8em;
 }
 
-.broadcast-scene .duel-team h2, .broadcast-scene .lineup-team h2 {
+.broadcast-scene .duel-team h2,
+.broadcast-scene .lineup-team h2 {
   color: var(--side, #bdc8d7);
 }
 
@@ -5998,4 +6139,109 @@ body,
 
 .recording-scene .buy-team-heading h2 {
   color: var(--side, var(--cast-muted));
+}
+
+.playercam-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.playercam-receiver {
+  position: absolute;
+  width: 17.7cqw;
+  height: 9.8cqw;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.playercam-receiver.is-active[data-positioned=true] {
+  opacity: 1;
+}
+
+.camera-roster .camera-roster-body {
+  display: grid;
+  grid-template-rows: 3em minmax(0, 1fr);
+  gap: 1em;
+  min-height: 0;
+}
+.camera-roster .camera-roster-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  min-height: 0;
+}
+.camera-roster .camera-roster-heading h2 {
+  color: var(--side);
+  font-size: 1.8em;
+  font-weight: 500;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.camera-roster .camera-roster-logo {
+  flex: 0 0 3em;
+  width: 3em;
+  height: 3em;
+  object-fit: contain;
+}
+.camera-roster .camera-roster-players {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 1em;
+  min-height: 0;
+}
+.camera-roster .camera-roster-row {
+  display: flex;
+  justify-content: center;
+  gap: 1em;
+  min-height: 0;
+}
+.camera-roster .camera-roster-player {
+  flex: 0 1 calc((100% - (var(--roster-columns) - 1) * 1em) / var(--roster-columns));
+  max-width: 35em;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 2.2em;
+  min-height: 0;
+  min-width: 0;
+  border-bottom: 0.16em solid var(--side);
+  background: rgba(255, 255, 255, 0.031372549);
+}
+.camera-roster .camera-roster-picture {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.camera-roster .camera-roster-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --avatar-fit: contain;
+  object-fit: contain;
+}
+.camera-roster .camera-roster-name {
+  display: block;
+  font-size: 1.25em;
+  font-weight: 500;
+  line-height: 1.76em;
+  text-align: center;
+  padding: 0 0.65em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: #091a3b;
+}
+.camera-roster .camera-roster-empty {
+  position: absolute;
+  inset: 1em 0 auto;
+  text-align: center;
+  font-size: 1.3em;
+  color: var(--muted);
 }

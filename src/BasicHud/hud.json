@@ -62,11 +62,19 @@
     {
       "name": "Economy Review",
       "route": "views/economy-evidence"
+    },
+    {
+      "name": "Roster left",
+      "route": "views/roster-left"
+    },
+    {
+      "name": "Roster right",
+      "route": "views/roster-right"
     }
   ],
-  "releaseNotes": "- Share the live HUD competition logo and rotating sponsors across all 13 subviews, aligned inside their headers and controlled by the existing branding panels.\n- Add SDK-provided possible-trade indicators with the immediately traded teammate, resolved aliases and team colors; preserve row lifetime and late updates, and add Display > Hide trade indicators.\n- Keep trade arrows and assist symbols white, fit long killfeed names with ellipsis, and declare killfeed.trades.v1 as an optional capability.\n- Replace the malformed generic defuse graphic with the intact hand outline without changing kit detection or timing.\n- Use the matchbar bomb outline across playercards, observer cards, inventories, radar and round history; show bomb deaths with one bomb icon and anonymous sources with a neutral environment icon.",
+  "releaseNotes": "- Keep bundled decorative agent portraits in both camera rosters when GSI, player side or observer digit is missing; preserve configured photos and regular agent selection.\n- Preserve authorized camera iframe identities across statistics-session resets and temporarily missing observed players during demo seeks; retain match, map, viewer and permission cleanup.\n- Accept only the exact root-relative local playercam viewer URL alongside approved legacy HTTPS viewers; reuse the existing authorized camera pool without HUD-side transport or delay.\n- Use the same white sOU logo image as the matchbar in every subview header, retaining custom broadcast-logo overrides.\n- Bundle static OFL-licensed fonts for every HUD text role, including cards, subviews, matchbar, radar and loading/error messages, instead of depending on installed system fonts.\n- Share the live HUD competition logo and rotating sponsors across all 13 subviews, aligned inside their headers and controlled by the existing branding panels.\n- Add SDK-provided possible-trade indicators with the immediately traded teammate, resolved aliases and team colors; preserve row lifetime and late updates, and add Display > Hide trade indicators.\n- Keep trade arrows and assist symbols white, fit long killfeed names with ellipsis, and declare killfeed.trades.v1 as an optional capability.\n- Replace the malformed generic defuse graphic with the intact hand outline without changing kit detection or timing.\n- Use the matchbar bomb outline across playercards, observer cards, inventories, radar and round history; show bomb deaths with one bomb icon and anonymous sources with a neutral environment icon.",
   "formatVersion": 2,
-  "sdkVersion": "0.3.0-preview.9",
+  "sdkVersion": "0.3.0-preview.10-visibility.1",
   "requirements": {
     "requiredFeatures": [
       "host.compatibility.v1",

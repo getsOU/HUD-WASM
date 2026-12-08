@@ -9,18 +9,18 @@
     var teams = ids.Length == 2 && !missingIdentity;
     var colors = teams ? ids.Select((id, index) => EconomyColor(Context.CurrentTeamSide(id), index)).ToArray()
         : new[] { EconomyColor(TeamSide.CounterTerrorists, 0), EconomyColor(TeamSide.Terrorists, 1) };
-    var lines = teams ? ids.Select(id => (Label: Locale.Team(Context, id), Points: RecordingData.Points(rounds, Options.Phase, id, null, Options.Equipment))).ToArray()
-        : new[] { (Label: Locale["ctSide"], Points: RecordingData.Points(rounds, Options.Phase, null, TeamSide.CounterTerrorists, Options.Equipment)), (Label: Locale["tSide"], Points: RecordingData.Points(rounds, Options.Phase, null, TeamSide.Terrorists, Options.Equipment)) };
+    var lines = teams ? ids.Select(id => (Label: Locale.Team(Context, id), Points: RecordingData.Points(rounds, Options.Phase, id, null, Options.Equipment, Options.Combined))).ToArray()
+        : new[] { (Label: Locale["ctSide"], Points: RecordingData.Points(rounds, Options.Phase, null, TeamSide.CounterTerrorists, Options.Equipment, Options.Combined)), (Label: Locale["tSide"], Points: RecordingData.Points(rounds, Options.Phase, null, TeamSide.Terrorists, Options.Equipment, Options.Combined)) };
+    var showCounts = RecordingData.DifferentPlayerCounts(lines.Select(line => line.Points.LastOrDefault(p => p.Round == end)));
 }
 <div class="recording-view economy-view" style="--economy-0:@colors[0];--economy-1:@colors[1]">
-    <div class="cast-caption"><span>@(Options.Equipment ? Locale["equipmentValue"] : Locale["money"])</span><b>@Locale.Phase(Options.Phase) · @Locale["round"] @Locale.Number(end > 0 ? end : null)</b></div>
     <div class="economy-headlines">
         @for (var index = 0; index < lines.Length; index++)
         {
             var line = lines[index]; var point = line.Points.LastOrDefault(p => p.Round == end);
             <article class="economy-headline team-@index">
                 <ImageTile Source="@(teams ? Logo(Context, ids[index]) : null)" Label="@line.Label" Class="recorded-team-logo" />
-                <div><span class="team-name">@line.Label</span><small>@(point?.Known ?? 0)/@(point?.Observed ?? 0) @Locale["players"]</small></div>
+                <div><span class="team-name">@line.Label</span>@if (showCounts) { <small>@(point is null ? "—" : $"{point.Known}/{point.Observed}") @Locale["players"]</small> }</div>
                 <strong>@Locale.Money(point?.Value)</strong>
             </article>
         }

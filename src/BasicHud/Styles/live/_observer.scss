@@ -101,9 +101,8 @@
         width: auto;
         height: auto;
         min-width: 0;
-        font-family:
-            "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-        font-stretch: condensed;
+        font-family: "sOU BarlowCondensed", sans-serif;
+        font-stretch: normal;
         font-size: 0.95cqw;
         line-height: 1.1;
         text-transform: uppercase;
@@ -156,11 +155,9 @@
         align-items: center;
         gap: 0.45cqw;
         font:
-            700 0.9cqw/1 "sOU Bahnschrift",
-            "Bahnschrift",
-            "Arial Narrow",
+            700 0.9cqw/1 "sOU BarlowCondensed",
             sans-serif;
-        font-stretch: condensed;
+        font-stretch: normal;
         white-space: nowrap;
     }
     .observed .ammo-part {
@@ -189,11 +186,9 @@
         background: transparent;
         color: #fff;
         font:
-            700 1.15cqw/1 "sOU Bahnschrift",
-            "Bahnschrift",
-            "Arial Narrow",
+            700 1.15cqw/1 "sOU BarlowCondensed",
             sans-serif;
-        font-stretch: condensed;
+        font-stretch: normal;
         text-align: right;
     }
 }

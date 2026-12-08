@@ -1,5 +1,6 @@
 :root {
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: "sOU Barlow", sans-serif;
+    font-synthesis: none;
     color: #f5f5f7;
     --utility-height: min(0.833333vw, 1.481481vh);
     --ct: #79c7ff;
@@ -53,4 +54,11 @@ body,
     letter-spacing: 0.12em;
     color: #b2bfce;
     text-transform: uppercase;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
 }

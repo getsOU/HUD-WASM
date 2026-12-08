@@ -35,6 +35,8 @@ public static class RecordingData
         string.Join(" · ", weapons.Value.Select(w => $"{BroadcastContext.WeaponName(w)} [{Value(w.AmmoClip)} / {Value(w.AmmoReserve)}]"));
 
     public sealed record EconomyPoint(int Round, int? Value, int Observed, int Known);
+    public static bool DifferentPlayerCounts(IEnumerable<EconomyPoint?> points) =>
+        points.Select(p => (p?.Known, p?.Observed)).Distinct().Skip(1).Any();
     // FreezeLast is mutable during freeze. It becomes an end-of-freeze sample only
     // after a later checkpoint in this recording proves the phase has ended.
     public static HudRoundCheckpoint? Checkpoint(HudRecordedRound? round, HudRoundCheckpointKind phase)
@@ -46,7 +48,7 @@ public static class RecordingData
     }
     public static int EconomyEndRound(IEnumerable<HudRecordedRound> rounds, HudRoundCheckpointKind phase, string selection) =>
         RecordingOptions.RoundNumber(rounds.Where(r => Checkpoint(r, phase) is not null).Select(r => r.Number), selection);
-    public static IReadOnlyList<EconomyPoint> Points(IEnumerable<HudRecordedRound> rounds, HudRoundCheckpointKind phase, string? teamId, TeamSide? side, bool equipment)
+    public static IReadOnlyList<EconomyPoint> Points(IEnumerable<HudRecordedRound> rounds, HudRoundCheckpointKind phase, string? teamId, TeamSide? side, bool equipment, bool combined = false)
     {
         var source = rounds.ToDictionary(r => r.Number);
         if (source.Count == 0) return [];
@@ -56,7 +58,7 @@ public static class RecordingData
             var players = checkpoint?.Players.Where(p => teamId is not null
                 ? (p.TeamId ?? (p.Side == TeamSide.CounterTerrorists ? checkpoint.CtTeamId : p.Side == TeamSide.Terrorists ? checkpoint.TTeamId : null)) == teamId
                 : p.Side == side).ToArray() ?? [];
-            var values = players.Select(p => equipment ? p.EquipmentValue : p.Money).ToArray();
+            var values = players.Select(p => combined ? p.Money + p.EquipmentValue : equipment ? p.EquipmentValue : p.Money).ToArray();
             return new EconomyPoint(number, values.Length > 0 && values.All(v => v.HasValue) ? values.Sum(v => v!.Value) : null, players.Length, values.Count(v => v.HasValue));
         }).ToArray();
     }

@@ -62,6 +62,24 @@
     }
     .team-heading:not(:has(.team-logo)) .team-name {
         font-size: 0.8cqw;
+        flex: 1 1 0;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.15;
+        text-align: left;
+    }
+    .team-heading:not(:has(.team-logo)) .team-identity {
+        flex-direction: row;
+        gap: 0.3cqw;
+    }
+    .team-heading.t:not(:has(.team-logo)) .team-identity {
+        flex-direction: row-reverse;
+    }
+    .team-heading.t:not(:has(.team-logo)) .team-name {
+        text-align: right;
     }
     .team-heading .team-logo {
         width: 3.2cqw;
@@ -79,6 +97,7 @@
         align-items: center;
     }
     .team-heading .series-wins {
+        flex: 0 0 auto;
         height: auto;
         display: flex;
         flex-direction: column;
@@ -94,7 +113,7 @@
         background: #fff;
     }
     .score {
-        font-family: Impact, "Arial Narrow", sans-serif;
+        font-family: "sOU Anton", sans-serif;
         font-size: 2.65cqw;
         font-weight: 400;
         color: #fff;

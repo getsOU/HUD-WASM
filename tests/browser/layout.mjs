@@ -1,10 +1,11 @@
+import {sdkToolPath} from './sdk-tool.mjs';
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { mkdtemp, readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 
-const sdkTool = path.resolve("artifacts/published-sdk-tools/.store/sou.hud.tool/0.3.0-preview.9/sou.hud.tool/0.3.0-preview.9/tools/net10.0/any/SOU.Hud.Tool.dll");
+const sdkTool = path.resolve(sdkToolPath);
 const packagePath = path.resolve(
     process.argv[2] ?? "artifacts/unified-preview-2026-11-15/package",
 );
@@ -182,6 +183,16 @@ try {
         if (view === "spotlight")
             await hud.locator(".player-card").first().waitFor();
 
+        if (view !== "live") {
+            const logo = hud.locator('.recording-mark img.recording-wordmark');
+            await logo.waitFor();
+            await logo.evaluate(img => img.decode());
+            assert.equal(await logo.getAttribute('src'), 'assets/branding/sou-wordmark.png');
+            assert.equal(await logo.getAttribute('data-image-fallback'), 'true');
+            assert.equal(await hud.locator('.recording-mark').innerText(), '', `${view} uses an image instead of a text wordmark`);
+            assert.equal(await logo.evaluate(img => getComputedStyle(img).filter), 'brightness(0) invert(1)');
+        }
+
         let baseline;
         // Apply controls after this output has joined the SDK host.
         await hud.locator(".live-competition-logo").waitFor();
@@ -223,6 +234,12 @@ try {
             assert(Math.abs(branding.logo - .75) < .01 && Math.abs(branding.sponsor - .5) < .01, `${view} uses branding panel sizes`);
             assert(branding.clearMap && branding.clearTitle, `${view} branding clears map and title: ${JSON.stringify(branding)}`);
             assert(branding.insideHeader, `${view} keeps branding inside the header and aligned to its right edge`);
+            if (view !== 'live') {
+                assert(await hud.locator('.recording-wordmark').evaluate(img => {
+                    const a = img.getBoundingClientRect(), b = img.parentElement.getBoundingClientRect();
+                    return a.width > 0 && a.height > 0 && a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+                }), `${view} keeps the sOU image inside its layout at ${width}x${height}`);
+            }
             const data = await hud.evaluate(() => {
                 const canvas = document.querySelector(".hud"),
                     c = canvas.getBoundingClientRect(),

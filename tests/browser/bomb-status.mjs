@@ -1,10 +1,11 @@
+import {sdkToolPath} from './sdk-tool.mjs';
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 const tool = path.resolve(
-    "artifacts/published-sdk-tools/.store/sou.hud.tool/0.3.0-preview.9/sou.hud.tool/0.3.0-preview.9/tools/net10.0/any/SOU.Hud.Tool.dll",
+    sdkToolPath,
 );
 const packagePath = path.resolve(process.argv[2]),
     fixture = JSON.parse(
@@ -99,6 +100,9 @@ const cases = [
         offset: 50,
     },
     { name: "unknown-kit", state: "defusing", seconds: 2.5 },
+    { name: "partial-roster-no-kit", state: "defusing", seconds: 5, kit: false, rosterKitMissing: true, offset: 50 },
+    { name: "fallback-kit-unknown", state: "defusing", seconds: 5, fallbackDefuse: true },
+    { name: "fallback-no-kit-arrives", state: "defusing", seconds: 5, kit: false, fallbackDefuse: true, offset: 50 },
     { name: "unknown-defuse-time", state: "defusing", kit: true },
     { name: "defuse-abort", state: "planted", seconds: 20, urgency: "normal" },
     { name: "defused", state: "defused" },
@@ -111,20 +115,21 @@ const base = structuredClone(fixture.snapshots[0]);
 fixture.snapshots = cases.map((c) => {
     const s = structuredClone(base),
         defuser = s.game.players.find((p) => p.side === "counterTerrorists");
-    defuser.defuseKit = c.kit ?? null;
+    defuser.defuseKit = c.rosterKitMissing ? null : c.kit ?? null;
     s.game.observedPlayer = structuredClone(defuser);
+    if (c.rosterKitMissing) s.game.observedPlayer.defuseKit = c.kit;
     s.game.roundPhase = c.roundPhase ?? "live";
     s.game.roundNumber = c.round ?? 5;
     s.game.bomb = {
-        state: c.state,
+        state: c.fallbackDefuse ? "unknown" : c.state,
         playerSteamId: c.state === "defusing" ? defuser.steamId : null,
         position: null,
         secondsRemaining: c.seconds ?? null,
     };
-    s.game.roundBomb = null;
+    s.game.roundBomb = c.fallbackDefuse ? "defusing" : null;
     s.game.countdown = {
-        phase: c.paused ? "paused" : "live",
-        secondsRemaining: 90,
+        phase: c.fallbackDefuse ? "defuse" : c.paused ? "paused" : "live",
+        secondsRemaining: c.fallbackDefuse ? c.seconds : 90,
     };
     return s;
 });
@@ -201,6 +206,7 @@ try {
         if (i) await command({ kind: "step" });
         const c = cases[i],
             state = c.state;
+        console.log("CHECK", c.name);
         if (active.has(state)) {
             const indicator = hud.locator(`[data-bomb-state="${state}"]`);
             await indicator.waitFor();

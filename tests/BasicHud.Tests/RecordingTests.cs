@@ -50,6 +50,14 @@ public static class RecordingTests
         var points = RecordingData.Points(raw.Rounds, HudRoundCheckpointKind.FreezeLast, "example-alpha", null, false);
         check(points[0].Value == 0 && points[1].Value == 1600 && points[3].Value == 4500, "economy follows team IDs through halftime and preserves real zero");
         check(points[2].Value is null && points[2].Known == 1 && points[2].Observed == 2, "incomplete observed team sums remain gaps with explicit sample counts");
+        var combinedRound = raw.Rounds[0] with { Checkpoints = raw.Rounds[0].Checkpoints.Select(c => c with { Players = c.Players.Select(p => p with { Money = 100, EquipmentValue = 200 }).ToImmutableArray() }).ToImmutableArray() };
+        var combined = RecordingData.Points([combinedRound], HudRoundCheckpointKind.FreezeLast, "example-alpha", null, false, combined: true).Single();
+        check(combined.Value == 600 && combined.Known == 2 && combined.Observed == 2, "combined economy adds money and equipment for the same observed players and checkpoint");
+        var zeroCombined = combinedRound with { Checkpoints = combinedRound.Checkpoints.Select(c => c with { Players = c.Players.Select(p => p with { Money = 0, EquipmentValue = 0 }).ToImmutableArray() }).ToImmutableArray() };
+        check(RecordingData.Points([zeroCombined], HudRoundCheckpointKind.FreezeLast, "example-alpha", null, false, combined: true).Single().Value == 0, "combined economy preserves an actual zero total");
+        var partialCombined = combinedRound with { Checkpoints = combinedRound.Checkpoints.Select(c => c with { Players = c.Players.Select((p, i) => i == 0 ? p with { EquipmentValue = null } : p).ToImmutableArray() }).ToImmutableArray() };
+        var partialPoint = RecordingData.Points([partialCombined], HudRoundCheckpointKind.FreezeLast, "example-alpha", null, false, combined: true).Single();
+        check(partialPoint.Value is null && partialPoint.Known == 1 && partialPoint.Observed == 2, "combined economy remains a graph gap when either component is missing for an observed player");
         var missingRound = RecordingData.Points(raw.Rounds.Where(r => r.Number != 2), HudRoundCheckpointKind.FreezeLast, "example-alpha", null, false);
         check(missingRound[1].Round == 2 && missingRound[1].Value is null, "absent rounds create chart gaps rather than bridging lines");
         var lastRound = raw.Rounds[^1];
@@ -128,6 +136,8 @@ public static class RecordingTests
             """)!);
         var settingsContext = BroadcastContext.Empty with { Panel = panel };
         var economySettings = RecordingOptions.From(settingsContext, "team-economy");
+        var combinedPanel = new HudPanelState(2, JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, JsonElement>>>("""{"recordingEconomy":{"metric":"combined"}}""")!);
+        check(RecordingOptions.From(settingsContext with { Panel = combinedPanel }, "team-economy").Combined, "the Economy panel selects the combined metric independently of money/equipment modes");
         var compareSettings = RecordingOptions.From(settingsContext, "round-compare");
         check(economySettings.Equipment && economySettings.Phase == HudRoundCheckpointKind.RoundEnd && economySettings.Window == 6
             && compareSettings.RoundA == "1" && compareSettings.RoundB == "2" && compareSettings.PhaseB == HudRoundCheckpointKind.LiveStart

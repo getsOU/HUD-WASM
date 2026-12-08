@@ -37,11 +37,9 @@
         color: #102137;
         background: var(--side);
         font:
-            700 1cqw/1.15 "sOU Bahnschrift",
-            "Bahnschrift",
-            "Arial Narrow",
+            700 1cqw/1.15 "sOU BarlowCondensed",
             sans-serif;
-        font-stretch: condensed;
+        font-stretch: normal;
         text-transform: uppercase;
         white-space: nowrap;
         overflow: hidden;
@@ -92,11 +90,9 @@
         height: 100%;
         padding: 0;
         font:
-            700 var(--card-name-size) / 1.1 "sOU Bahnschrift",
-            "Bahnschrift",
-            "Arial Narrow",
+            700 var(--card-name-size) / 1.1 "sOU BarlowCondensed",
             sans-serif;
-        font-stretch: condensed;
+        font-stretch: normal;
         background: var(--side);
         color: #17283b;
     }
@@ -107,9 +103,8 @@
         align-content: center;
         min-width: 0;
         padding-inline: 0.35cqw 0;
-        font-family:
-            "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-        font-stretch: condensed;
+        font-family: "sOU BarlowCondensed", sans-serif;
+        font-stretch: normal;
     }
     .roster .player-name {
         font-family: inherit;
@@ -186,9 +181,8 @@
     }
     .roster .card-health {
         min-inline-size: 3ch;
-        font-family:
-            "sOU Bahnschrift", "Bahnschrift", "Arial Narrow", sans-serif;
-        font-stretch: condensed;
+        font-family: "sOU BarlowCondensed", sans-serif;
+        font-stretch: normal;
         font-size: 1.9cqw;
         font-weight: 700;
         color: #fff;

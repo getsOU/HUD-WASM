@@ -20,9 +20,8 @@
     color: #fff;
     background: transparent;
     border: 0;
-    font-family:
-        "sOU Bahnschrift", "Bahnschrift Condensed", "Arial Narrow", sans-serif;
-    font-stretch: condensed;
+    font-family: "sOU BarlowCondensed", sans-serif;
+    font-stretch: normal;
     overflow: hidden;
     pointer-events: none;
     &::before {
@@ -69,8 +68,14 @@
         }
     }
     .recording-wordmark {
-        font-family: Impact, sans-serif;
-        font-size: 2em;
+        display: block;
+        width: 4em;
+        height: 1.15em;
+        object-fit: contain;
+    }
+    .recording-wordmark[data-image-fallback="true"] {
+        object-fit: cover;
+        filter: brightness(0) invert(1);
     }
     .recording-kicker {
         text-transform: uppercase;
@@ -319,7 +324,14 @@
     font-size: 0.8em;
 }
 
-.broadcast-scene .duel-team h2, .broadcast-scene .lineup-team h2 { color: var(--side, #bdc8d7); }
+.broadcast-scene .duel-team h2,
+.broadcast-scene .lineup-team h2 {
+    color: var(--side, #bdc8d7);
+}
 
-.recording-scene .compare-side > span { color: var(--side, var(--cast-muted)); }
-.recording-scene .buy-team-heading h2 { color: var(--side, var(--cast-muted)); }
+.recording-scene .compare-side > span {
+    color: var(--side, var(--cast-muted));
+}
+.recording-scene .buy-team-heading h2 {
+    color: var(--side, var(--cast-muted));
+}

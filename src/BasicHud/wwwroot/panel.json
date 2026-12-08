@@ -68,6 +68,14 @@
           {
             "name": "economy-evidence",
             "label": "Economy Review"
+          },
+          {
+            "name": "roster-left",
+            "label": "Roster left"
+          },
+          {
+            "name": "roster-right",
+            "label": "Roster right"
           }
         ]
       },
@@ -340,6 +348,10 @@
         "name": "metric",
         "label": "Metric (without team IDs, CT/T denotes sides rather than teams)",
         "values": [
+          {
+            "name": "combined",
+            "label": "Money + equipment value"
+          },
           {
             "name": "money",
             "label": "Money"

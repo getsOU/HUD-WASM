@@ -7,6 +7,7 @@ public sealed record RecordingOptions(string Section, bool Equipment, HudRoundCh
     string RoundA, string RoundB, HudRoundCheckpointKind PhaseA, HudRoundCheckpointKind PhaseB,
     string Round, int Window, int EventPage, string? PlayerId, string Samples, int InventoryPage = 1)
 {
+    public bool Combined { get; init; }
     public static string SectionFor(string view) => view switch
     {
         "team-economy" => "recordingEconomy",
@@ -26,7 +27,8 @@ public sealed record RecordingOptions(string Section, bool Equipment, HudRoundCh
         return new(section, Text("metric") == "equipment", Checkpoint(Text("phase")), Text("roundA"), Text("roundB"),
             Checkpoint(Text("phaseA")), Checkpoint(Text("phaseB")), Text("round"), Positive("window", 12, 64),
             Positive("eventPage", 1, 1024), player,
-            Text("samples") is "ct" or "t" or "unassigned" ? Text("samples") : "all", Positive("inventoryPage", 1, 1024));
+            Text("samples") is "ct" or "t" or "unassigned" ? Text("samples") : "all", Positive("inventoryPage", 1, 1024))
+        { Combined = view == "team-economy" && Text("metric") is not ("money" or "equipment") };
     }
     public static HudRoundCheckpointKind Checkpoint(string value) => value switch
     {

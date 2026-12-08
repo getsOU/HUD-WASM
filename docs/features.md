@@ -45,7 +45,7 @@ Options arrive atomically through the SDK-owned v3 session, with source-generate
 
 User-provided images must be valid `/cast-media/` paths resolved by the public SDK. Bundled game artwork is loaded from the installed package's local `assets/` directory. No remote cameras, arbitrary image URLs, cloud tokens, CDN fonts, tracking or personal credentials are used. Player portraits use the side/slot agent on failure where available. Failed live team logos are omitted; other presentation images use neutral monograms. An unavailable weapon image retains its text label.
 
-Card text keeps the chosen Bahnschrift Condensed typeface. Its installed Windows font is bound through a local variable-font face with explicit weight/width ranges, then rendered at condensed width in both Firefox and Chromium. Fonts are not redistributed or fetched remotely; the existing fallback stack remains available on systems without Bahnschrift.
+All HUD typography is self-hosted: static **Barlow Condensed** replaces Bahnschrift Condensed, **Barlow** replaces Segoe UI, **Anton** replaces Impact, and **Arimo** supplies the Arial-compatible radar role. No installed fonts, variable-font axes or remote font services are used. OFL-1.1 licenses and pinned source/hash records ship in `LICENSES/`; see [font integration and verification](fonts.md). Browser rasterization can still differ slightly.
 
 GSI/HLAE player and source side names are decoded once for entities, then rendered as ordinary escaped text. Managed library/profile and operator texts are left unchanged. The HUD never treats a source name as HTML.
 
