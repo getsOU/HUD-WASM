@@ -9,16 +9,17 @@
     "test:browser": "node tests/browser/v3.mjs",
     "test:trades": "node tests/browser/trades.mjs",
     "test:bomb-icons": "node tests/browser/bomb-icons.mjs",
-    "test:playercams": "node tests/browser/playercams.mjs",
     "styles:build": "node scripts/build-styles.mjs",
     "styles:check": "node scripts/build-styles.mjs --check",
     "styles:format": "prettier --write src/BasicHud/Styles",
     "styles:watch": "node scripts/build-styles.mjs --watch",
     "test:layout": "node tests/browser/layout.mjs",
     "test:recording": "node tests/browser/recording.mjs",
+    "test:playercams": "node tests/browser/playercams.mjs",
     "test:camera-rosters": "node tests/browser/camera-rosters.mjs",
     "test:visibility": "node tests/browser/visibility.mjs",
-    "test:fonts": "node tests/browser/fonts.mjs"
+    "test:fonts": "node tests/browser/fonts.mjs",
+    "test:matchbar-killfeed": "node tests/browser/matchbar-killfeed.mjs"
   },
   "devDependencies": {
     "playwright": "1.64.1",

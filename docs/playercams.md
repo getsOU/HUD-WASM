@@ -1,6 +1,6 @@
 # Local playercam integration
 
-The current local test integrates SDK `0.3.0-preview.10-visibility.1` and requires the paired host `0.3.47-hud-visibility-local`; see [visibility integration](visibility-sdk.md) before building or testing.
+The current release uses the published SDK `0.3.0` and the matching public build tool. The [earlier visibility integration](visibility-sdk.md) records the historical paired local SDK/host experiment; it is not a release build dependency.
 
 Playercams are playback-only viewers in the live observed-player portrait and the full-screen `Roster left` / `Roster right` views. Up to ten authorized current-match roster cameras stay warm, ordered by the bound team rosters. The actual observed Steam ID selects the visible receiver; the current/menu player and observer slot are never substituted. Names, avatars and cameras share the existing match-bound metadata pipeline.
 

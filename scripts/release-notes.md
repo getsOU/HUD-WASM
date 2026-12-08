@@ -1,7 +1,9 @@
-# 0.4.52
+# 0.5.1
 
-- Share the live HUD competition logo and rotating sponsors across all 13 subviews, aligned inside their headers and controlled by the existing branding panels.
-- Add SDK-provided possible-trade indicators with the immediately traded teammate, resolved aliases and team colors; preserve row lifetime and late updates, and add Display > Hide trade indicators.
-- Keep trade arrows and assist symbols white, fit long killfeed names with ellipsis, and declare killfeed.trades.v1 as an optional capability.
-- Replace the malformed generic defuse graphic with the intact hand outline without changing kit detection or timing.
-- Use the matchbar bomb outline across playercards, observer cards, inventories, radar and round history; show bomb deaths with one bomb icon and anonymous sources with a neutral environment icon.
+- Fix the live matchbar when either team logo is missing or fails to load. Keep names on at most two lines beside centered series markers, with mirrored right-side placement and unchanged score/timer columns.
+- Enlarge live killfeed text, weapon icons, modifiers and row height by approximately 46%, and increase spacing between events.
+- Bundle static OFL-licensed Barlow, Barlow Condensed, Anton and Arimo fonts for consistent HUD typography without installed fonts or remote font services.
+- Use the same white sOU wordmark in every subview header while preserving custom broadcast-logo overrides.
+- Default Team Economy to combined money and equipment value, retain explicit metric choices and show player counters only when sample counts or known-value coverage differ.
+- Preserve known kit information from the observed defuser when roster data is unknown, and refresh late kit updates during countdown-based defuses.
+- Keep the published sOU SDK 0.3.0 build, synchronized clock, authorized player cameras and roster views. Verify SDK tool/runtime/manifest consistency and packaged browser layouts.

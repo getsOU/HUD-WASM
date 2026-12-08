@@ -13,19 +13,19 @@
       },
       "SOU.Hud.Sdk.Blazor": {
         "type": "Direct",
-        "requested": "[0.3.0-preview.10-visibility.1, )",
-        "resolved": "0.3.0-preview.10-visibility.1",
-        "contentHash": "sXXmMgeIYV0MZY4LUmqXMJwcYNoKv+HPR8Pz3j1vQC+l5IUqaqqHx9uny95h/BCX0B0Mq+s2WKlgUxCCMmcipA==",
+        "requested": "[0.3.0, )",
+        "resolved": "0.3.0",
+        "contentHash": "8K5CDr9kHqP0S7/kSPt4teqluj3I0F8JaFfMwHL3xavczb3ItAuZLybx2KFYo8VXYcD4NX4eeqcRqe5aLF/aOA==",
         "dependencies": {
           "Microsoft.AspNetCore.Components.WebAssembly": "10.0.14",
-          "SOU.Hud.Sdk": "0.3.0-preview.10-visibility.1"
+          "SOU.Hud.Sdk": "0.3.0"
         }
       },
       "SOU.Live.Contracts": {
         "type": "Direct",
-        "requested": "[0.3.0-preview.10-visibility.1, )",
-        "resolved": "0.3.0-preview.10-visibility.1",
-        "contentHash": "QDeQ0CUm9/DUj7x2LMwdVNLt7zmISQJnQMR4nowIiEP+F9A1+TKuNHGEbqTwvcVGjIzkklJXbgG1bhgi64uwSQ=="
+        "requested": "[0.3.0, )",
+        "resolved": "0.3.0",
+        "contentHash": "3xy6ngoiLVbL2F21XZS2JeblvxMPW1sYBAPz0/tYAQsSv+/2Ij98e2hRyPO7qfcyWbB3eqjN5wFMjqNGnmSdww=="
       },
       "Microsoft.AspNetCore.Http.Connections.Client": {
         "type": "Transitive",
@@ -53,11 +53,11 @@
       },
       "SOU.Hud.Sdk": {
         "type": "Transitive",
-        "resolved": "0.3.0-preview.10-visibility.1",
-        "contentHash": "yEY/fIZ1jktEx+aDZ3Lva65HOFd6c5HZ+7LZOlF3UEVANG4uy7Xuu85UjzZzMY7LIBEmYqqMCetE7ykzkn0tCw==",
+        "resolved": "0.3.0",
+        "contentHash": "KAIefkkX+95vBPV2CutsWnXQkxB3mB4DCVFvogJE5dU4y2vnfORmncj/yEk1n8Eo+OAHgCL/sP19QIfbX2OprQ==",
         "dependencies": {
           "Microsoft.AspNetCore.SignalR.Client": "10.0.14",
-          "SOU.Live.Contracts": "0.3.0-preview.10-visibility.1"
+          "SOU.Live.Contracts": "0.3.0"
         }
       }
     }

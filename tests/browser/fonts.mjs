@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {mkdtemp, readFile, writeFile, mkdir} from 'node:fs/promises';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {chromium, firefox as firefoxBrowser} from 'playwright';
 import {sdkToolPath} from './sdk-tool.mjs';
 
 // Exercise the published WASM package in isolated Edge and stock Firefox profiles.
@@ -28,7 +28,7 @@ for (const snap of source.snapshots) {
 const fixture = path.join(out, 'fixture.json');
 await writeFile(fixture, JSON.stringify(source));
 const host = spawn('dotnet', [sdkToolPath, 'dev', pkg, '--port', '0', '--fixture', fixture], {stdio: ['ignore', 'pipe', 'pipe']});
-let log = '', edge, firefox, ws, origin, cookie;
+let log = '', edge, firefox, origin, cookie;
 host.stdout.on('data', b => log += b); host.stderr.on('data', b => log += b);
 const until = async fn => {
     const end = Date.now() + 40000;
@@ -84,29 +84,14 @@ try {
     await page.screenshot({path:path.join(out, 'edge-live.png')});
     report.browsers.push({name:'Edge',version:edge.version(), ...edgeProof, used});
 
-    const profile = path.join(out, 'firefox-profile'); await mkdir(profile);
-    firefox = spawn('C:/Program Files/Mozilla Firefox/firefox.exe', ['--headless','--no-remote','--profile',profile,'--remote-debugging-port','0'], {stdio:['ignore','pipe','pipe']});
-    let ffLog = ''; firefox.stderr.on('data', b => ffLog += b); firefox.stdout.on('data', b => ffLog += b);
-    await until(() => /WebDriver BiDi listening on (ws:\/\/127\.0\.0\.1:\d+)/.test(ffLog));
-    ws = new WebSocket(ffLog.match(/WebDriver BiDi listening on (ws:\/\/127\.0\.0\.1:\d+)/)[1] + '/session');
-    await new Promise((r,j) => {ws.onopen=r;ws.onerror=j;});
-    let seq = 0; const pending = new Map();
-    ws.onmessage = e => {const d=JSON.parse(e.data); if(pending.has(d.id)){const {r,j}=pending.get(d.id);pending.delete(d.id);d.type==='error'?j(Error(JSON.stringify(d))):r(d.result);}};
-    const call = (method,params={}) => new Promise((r,j) => {const id=++seq;pending.set(id,{r,j});ws.send(JSON.stringify({id,method,params}));});
-    const session = await call('session.new',{capabilities:{}});
-    const tab = await call('browsingContext.create',{type:'tab'});
-    await call('browsingContext.setViewport',{context:tab.context,viewport:{width:1920,height:1080},devicePixelRatio:1});
-    await call('browsingContext.navigate',{context:tab.context,url,wait:'complete'});
-    const evaluate = async expression => {
-        const r = await call('script.evaluate',{expression,target:{context:tab.context},awaitPromise:true});
-        assert.equal(r.type, 'success', JSON.stringify(r)); return r.result.value;
-    };
-    await until(() => evaluate('!!document.querySelector(".live-player")'));
-    const ffProof = JSON.parse(await evaluate(`(async()=>JSON.stringify(await (${probe.toString()})(${JSON.stringify(inventory.fonts)})))()`));
-    await evaluate('document.getElementById("font-proof").remove(); true');
-    const shot = await call('browsingContext.captureScreenshot',{context:tab.context,origin:'viewport'});
-    await writeFile(path.join(out, 'firefox-live.png'), Buffer.from(shot.data, 'base64'));
-    report.browsers.push({name:'Firefox',version:session.capabilities.browserVersion,...ffProof});
+    firefox = await firefoxBrowser.launch({headless:true});
+    const firefoxPage = await firefox.newPage({viewport:{width:1920,height:1080}});
+    await firefoxPage.goto(url);
+    await firefoxPage.locator('.live-player').first().waitFor();
+    const ffProof = await firefoxPage.evaluate(probe, inventory.fonts);
+    await firefoxPage.locator('#font-proof').evaluate(e=>e.remove());
+    await firefoxPage.screenshot({path:path.join(out,'firefox-live.png')});
+    report.browsers.push({name:'Firefox',version:firefox.version(),...ffProof});
     for (const [i,f] of inventory.fonts.entries()) {
         const a=edgeProof.results[i], b=ffProof.results[i];
         assert(a.loaded > 0 && b.loaded > 0, `${f.file} failed to load`);
@@ -115,12 +100,11 @@ try {
         for (const proof of [edgeProof,ffProof]) assert(proof.resources.some(url=>url.endsWith('/'+f.file)), `${f.file} not served from package`);
     }
     for (const proof of [edgeProof,ffProof]) for (const role of proof.roles) assert(/^"?sOU /.test(role.family), JSON.stringify(role));
-    await call('session.end');
     report.passed = true;
     await writeFile(path.join(out,'result.json'),JSON.stringify(report,null,2));
     console.log(`PASS: ${inventory.fonts.length} bundled static faces, custom-font proof in Edge, matching text widths in Firefox. Evidence: ${out}`);
 } finally {
-    ws?.close(); if(firefox?.exitCode===null)firefox.kill(); await edge?.close();
+    await firefox?.close(); await edge?.close();
     if(origin)try{await fetch(new URL('__dev/command',origin),{method:'POST',headers:{'Content-Type':'application/json','X-SOU-DEV':'1',Cookie:cookie},body:JSON.stringify({kind:'stop'})});}catch{}
     if(host.exitCode===null)host.kill();
     await writeFile(path.join(out,'host.log'),log);

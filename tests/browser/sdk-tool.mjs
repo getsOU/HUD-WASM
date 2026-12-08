@@ -1,6 +1,6 @@
-import {readFileSync, existsSync} from 'node:fs';
-import path from 'node:path';
-const local = JSON.parse(readFileSync(new URL('../../.config/hud-sdk-local.json', import.meta.url), 'utf8'));
-export const sdkToolPath = path.resolve(local.toolPath);
-if (!existsSync(sdkToolPath)) throw new Error('Extract the matching local SDK tool before browser tests.');
-export const sdkVersion = local.sdkVersion;
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+
+const manifest = JSON.parse(readFileSync(new URL('../../.config/dotnet-tools.json', import.meta.url), 'utf8'));
+export const sdkVersion = manifest.tools['sou.hud.tool'].version;
+export const sdkToolPath = fileURLToPath(new URL('../../artifacts/published-sdk-tools/.store/sou.hud.tool/' + sdkVersion + '/sou.hud.tool/' + sdkVersion + '/tools/net10.0/any/SOU.Hud.Tool.dll', import.meta.url));

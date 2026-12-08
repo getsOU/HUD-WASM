@@ -1,32 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 - 2026-12-08
 
-- Keep logo-free live matchbar team names beside centered series markers, with up to two bounded lines and mirrored placement on the right. Handle failed logo loads with the same fallback and preserve score/timer geometry.
-- Enlarge live killfeed text, weapon icons, modifiers and row height by approximately 46%, with clearer spacing between events.
+- Fix the live matchbar when either team logo is missing or fails to load. Keep names on at most two lines beside centered series markers, with mirrored right-side placement and unchanged score/timer columns.
+- Enlarge live killfeed text, weapon icons, modifiers and row height by approximately 46%, and increase spacing between events.
+- Bundle static OFL-licensed Barlow, Barlow Condensed, Anton and Arimo fonts for consistent HUD typography without installed fonts or remote font services.
+- Use the same white sOU wordmark in every subview header while preserving custom broadcast-logo overrides.
+- Default Team Economy to combined money and equipment value, retain explicit metric choices and show player counters only when sample counts or known-value coverage differ.
+- Preserve known kit information from the observed defuser when roster data is unknown, and refresh late kit updates during countdown-based defuses.
+- Keep the published sOU SDK 0.3.0 build, synchronized clock, authorized player cameras and roster views. Verify SDK tool/runtime/manifest consistency and packaged browser layouts.
 
-- Keep bundled decorative agent portraits in both camera rosters when GSI, player side or observer digit is missing; preserve configured photos and regular agent selection.
+## 0.5.0 - 2026-11-21
 
-- Preserve authorized camera iframe identities across statistics-session resets and temporarily missing observed players during demo seeks; retain match, map, viewer and permission cleanup.
-
-- Accept only the exact root-relative local playercam viewer URL alongside approved legacy HTTPS viewers; reuse the existing authorized camera pool without HUD-side transport or delay.
-
-- Use the same white sOU logo image as the matchbar in every subview header, retaining custom broadcast-logo overrides.
-
-- Bundle static OFL-licensed fonts for every HUD text role, including cards, subviews, matchbar, radar and loading/error messages, instead of depending on installed system fonts.
-
-- Hide routine Economy player counters for equal team samples; show them only for differing player counts or known-value coverage.
-
-- Default Team Economy to combined money and equipment value; retain explicitly configured individual metrics.
-
-- Add a combined money and equipment value metric to Team Economy and remove the broadcast metric/checkpoint captions.
-
-- Integrate the local visibility SDK 0.3.0-preview.10-visibility.1, retain strict SDK display time across suspension, and validate the packaged runtime stamp with the matching local tool.
-
-- Add full-screen roster views following the left/right match-team selection, with two balanced camera rows and one shared warm pool across live and roster scenes.
-- Allow authorized roster cameras before GSI/game data arrives while retaining session readiness, match binding and URL restrictions.
-- Keep up to ten allowlisted current-match playercam receivers warm in live observer output, switch visibility on player cuts, and retain the existing image/agent fallback behind transparent receivers.
-- Preserve known kit data from the same observed defuser when the roster value is unknown, and refresh late kit updates during countdown-based defuse states.
+- Show the observed player’s authorized camera in the live HUD and add Roster left and Roster right views for team cameras.
+- Keep up to ten authorized camera viewers ready when switching players or team views. Retain viewers when the HUD is hidden or the game timeline resets within the same match and map.
+- Show the configured player photo or a bundled agent portrait when a roster player has no camera feed, including before complete game data arrives.
+- Use sOU HUD SDK 0.3.0 and its synchronized clock. The desktop controls camera access and the shared broadcast delay.
 
 ## 0.4.52 - 2026-11-17
 

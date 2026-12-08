@@ -1,5 +1,7 @@
 # Local visibility SDK integration
 
+This document records the earlier local experiment. Current release builds use the public SDK and tool `0.3.0` from nuget.org, with no dependency on the local bundle or paired-host files below. The local configuration is retained only as diagnostic provenance.
+
 - SDK: `0.3.0-preview.10-visibility.1`, API v3, one SDK-managed `HudSession` and the existing `SouHudHost`.
 - Required paired host: `0.3.47-hud-visibility-local`, supplied at `C:/Users/Hendrik/Documents/ChatGPT/SOU/artifacts/hud-visibility-local-2026-11-19/desktop/SOU.Maui.exe`. An older host can still reload hidden documents; updating only the HUD cannot correct that.
 - Bundle: `C:/Users/Hendrik/Documents/ChatGPT/SOU/artifacts/hud-visibility-sdk-local-2026-11-19/sou-hud-sdk-0.3.0-preview.10-visibility.1-local.zip`.

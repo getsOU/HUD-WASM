@@ -1,4 +1,4 @@
-import {sdkToolPath} from './sdk-tool.mjs';
+import {sdkToolPath, sdkVersion} from './sdk-tool.mjs';
 import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
 import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
@@ -28,7 +28,7 @@ const localCameras=process.env.SOU_TEST_LOCAL_CAMERAS==='1';
 let wireSession=null,gameMessages=0;const forwardedSeekSessions=new Set();
 const camera=n=>(localCameras?'/playercams/local/view/'+n.toString(16).padStart(32,'0'):'https://getsou.cam/playercams/view')+'#'+n.toString(16).padStart(32,'0')+':'+(n+100).toString(16).padStart(64,'0');
 const host=spawn('dotnet',[tool,'dev',pkg,'--port','0','--fixture',file],{stdio:['ignore','pipe','pipe']});
-let output='',origin,browser,control;host.stdout.on('data',v=>output+=v);host.stderr.on('data',v=>output+=v);
+let output='',origin,browser,control,diagnosticPage;host.stdout.on('data',v=>output+=v);host.stderr.on('data',v=>output+=v);
 const until=async fn=>{const end=Date.now()+30000;while(!await fn()){if(Date.now()>end)throw Error('Timeout '+output);await new Promise(r=>setTimeout(r,25));}};
 try{
     await until(()=>/Development preview: (http:\/\/127\.0\.0\.1:\d+\/)/.test(output));origin=output.match(/Development preview: (http:\/\/127\.0\.0\.1:\d+\/)/)[1];
@@ -73,8 +73,9 @@ try{
     const command=async data=>{const r=await control.request.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data});assert(r.ok(),await r.text());};
     await command({kind:'pause'});
     const manifest=JSON.parse(await readFile(path.join(pkg,'hud.json'),'utf8'));
-    assert.equal(manifest.id,'sou-basic-wasm-playercam-test');assert.equal(manifest.sdkVersion,'0.3.0-preview.10-visibility.1');
+    assert.equal(manifest.id,'sou-basic-wasm');assert.equal(manifest.sdkVersion,sdkVersion);
     const page=await context.newPage(),errors=[];
+    diagnosticPage=page;
     page.on('pageerror',e=>errors.push(e.message));
     const url=new URL(`hud-packages/${manifest.id}/${manifest.version}/`,origin).href;
     await page.goto(url);await page.locator('.observed .portrait img').waitFor();await page.evaluate(()=>document.fonts.ready);
@@ -161,6 +162,14 @@ try{
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
     await writeFile(path.join(scratch,'result.json'),JSON.stringify({passed:true,package:pkg,version:manifest.version,localCameras,cuts:cuts.length,extraViewerNavigationsDuringCuts:0,cap:10,subviews:manifest.subviews.length,syntheticViewers:true,statisticsSessionResets:[...forwardedSeekSessions],sessionResetMethod:"test-only WebSocket proxy of complete public V3 game baselines",tenReceiversPreservedAcrossSeek:true,missingObserverPreservesReceivers:true,physicalCamera:false,liveKitLoadMeasured:false,errors,unexpected},null,2));
     console.log('PASS warm playercam identities, cuts, options-only updates, cap10, teardown, fallback and sizing; evidence: '+scratch);
+}catch(error){
+    if(diagnosticPage){
+        await diagnosticPage.screenshot({path:path.join(scratch,'failure.png')}).catch(()=>{});
+        const layout=await diagnosticPage.evaluate(()=>({scripts:[...document.scripts].map(s=>s.src),elements:[...document.querySelectorAll('.hud,.playercam-layer,[data-playercam-target],[data-playercam-player]')].map(e=>({tag:e.tagName,classes:e.className,target:e.dataset.playercamTarget,player:e.dataset.playercamPlayer,active:e.dataset.playercamActive,positioned:e.dataset.positioned,box:e.getBoundingClientRect().toJSON(),style:e.getAttribute('style')}))})).catch(()=>null);
+        await writeFile(path.join(scratch,'failure.json'),JSON.stringify(layout,null,2));
+    }
+    console.error('Camera test evidence: '+scratch);
+    throw error;
 }finally{
     if(origin&&control)try{await control.request.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data:{kind:'stop'},timeout:2000});}catch{}
     await browser?.close();if(host.exitCode===null)host.kill();await writeFile(path.join(scratch,'host.log'),output);

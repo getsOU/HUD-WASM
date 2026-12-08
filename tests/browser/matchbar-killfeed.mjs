@@ -105,7 +105,12 @@ try {
     await context.route('**/cast-media/broken-team-logo.svg', route => route.fulfill({status: 404, body: ''}));
     const styles = await readFile(before ? path.join(out, 'before.css') : 'src/BasicHud/wwwroot/hud.css', 'utf8');
     await context.route('**/hud.css', route => route.fulfill({contentType: 'text/css', body: styles}));
-    await context.route('**/__matchbar-background.jpg', route => route.fulfill({contentType: 'image/jpeg', path: path.resolve('artifacts/cs2-mirage-background.jpg')}));
+    let backdrop;
+    try {backdrop = await readFile('artifacts/cs2-mirage-background.jpg');}
+    catch (error) {if (error.code !== 'ENOENT') throw error;}
+    await context.route('**/__matchbar-background.jpg', route => route.fulfill(backdrop
+        ? {contentType: 'image/jpeg', body: backdrop}
+        : {contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><path fill="#242c33" d="M0 0h1920v1080H0z"/></svg>'}));
     await page.goto(origin);
     const command = async data => {
         const r = await page.request.post(new URL('__dev/command', origin).href, {headers: {'X-SOU-DEV': '1'}, data});
