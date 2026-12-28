@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
-  <PropertyGroup><RuntimeFrameworkVersion>10.0.14</RuntimeFrameworkVersion></PropertyGroup>
+  <PropertyGroup><RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion></PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.14" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.14" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
     <PackageReference Include="SOU.Hud.Sdk.Blazor" Version="0.3.0" />
     <PackageReference Include="SOU.Hud.Sdk" Version="0.3.0" />
     <PackageReference Include="SOU.Live.Contracts" Version="0.3.0" />

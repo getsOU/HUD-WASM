@@ -18,6 +18,6 @@
     <Compile Include="../../src/BasicHud/Development/PreviewSession.cs" Link="Development/PreviewSession.cs" />
     <Compile Include="../../src/BasicHud/RadarCatalogLoader.cs" Link="RadarCatalogLoader.cs" />
     <None Include="../../src/BasicHud/wwwroot/assets/radar/catalog.json" Link="radar-catalog.json" CopyToOutputDirectory="PreserveNewest" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
   </ItemGroup>
 </Project>
