@@ -1,4 +1,4 @@
-# 0.5.3
+# 0.5.4
 
 - Add Live Hochkant at views/live-portrait for 1080x1920 output, with a transparent 1080x930 game window at X 0 / Y 205. Run it alongside the normal 16:9 output using the same SDK data and panel controls.
 - Keep the portrait matchbar readable on phones, float a centered observer over the lower game area, and center a large translucent MVP banner over the game. Preserve authorized player cameras and the existing MVP expiry.

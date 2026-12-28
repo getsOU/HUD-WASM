@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
 import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {chromium,request} from 'playwright';
 const tool=path.resolve(sdkToolPath);
 const pkg=path.resolve(process.argv[2]??'artifacts/package');
 const scratch=await mkdtemp(path.resolve('artifacts/shared-bomb-icons-')),fixturePath=path.join(scratch,'fixture.json');
@@ -24,24 +24,25 @@ const killer={entityIndex:6,steamId:carrier.steamId,name:'Named killer',side:'te
 const kill=(id,weapon,weaponKind,killer=null)=>({id,connectionId:'22222222-2222-2222-2222-222222222222',epoch:1,gameTimeSeconds:100+id,killer,victim,assister:null,weapon,weaponKind,flashAssist:false,headshot:false,wallbang:false,attackerBlind:false,throughSmoke:false,noScope:false});
 const events=[kill(1,'planted_c4','c4'),kill(2,'trigger_hurt','unknown'),kill(3,'world','c4'),kill(4,'weapon_c4','c4',killer)];
 fixture.snapshots=[structuredClone(base),...events.map(k=>{const s=structuredClone(base);s.game.bomb={state:'exploded',playerSteamId:null,position:null,secondsRemaining:0};s.game.killFeed=[k];return s;})];
-fixture.loop=false;await writeFile(fixturePath,JSON.stringify(fixture));
+fixture.intervalMilliseconds=5000;fixture.loop=false;await writeFile(fixturePath,JSON.stringify(fixture));
 const host=spawn('dotnet',[tool,'dev',pkg,'--port','0','--fixture',fixturePath],{stdio:['ignore','pipe','pipe']});
 let output='',origin,browser,control;
 host.stdout.on('data',v=>output+=v);host.stderr.on('data',v=>output+=v);
 const until=async fn=>{const end=Date.now()+30000;while(!await fn()){if(Date.now()>end)throw Error('Timeout '+output);await new Promise(r=>setTimeout(r,25));}};
 try{
     await until(()=>/Development preview: (http:\/\/127\.0\.0\.1:\d+\/)/.test(output));origin=output.match(/Development preview: (http:\/\/127\.0\.0\.1:\d+\/)/)[1];
-    browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
-    control=await browser.newPage();await control.goto(origin);
-    const command=async data=>{const r=await control.request.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data});assert(r.ok(),await r.text());};
+    // Pause fixture playback before starting a browser; cold starts must not skip the planting state.
+    control=await request.newContext();await control.get(origin);
+    const command=async data=>{const r=await control.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data});assert(r.ok(),await r.text());};
     await command({kind:'pause'});
+    browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
     const manifest=JSON.parse(await readFile(path.join(pkg,'hud.json'),'utf8'));
     const hud=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[];
     hud.on('pageerror',e=>errors.push(e.message));
     const url=new URL(`hud-packages/${manifest.id}/${manifest.version}/`,origin).href;
     await hud.goto(url);
     await hud.locator('.bomb-glyph.shown[data-glyph="bomb"]').waitFor();
-    for(const selector of ['.roster [data-ui-icon="bomb"]','.observed-loadout [data-ui-icon="bomb"]','.radar-bomb [data-ui-icon="bomb"]']){
+    for(const selector of ['.roster .card-status [data-ui-icon="bomb"]','.observed-loadout [data-ui-icon="bomb"]','.radar-bomb [data-ui-icon="bomb"]']){
         await hud.locator(selector).first().waitFor();
         assert.equal(await hud.locator(selector).first().locator('use').getAttribute('href'),'assets/icons/hud-ui.svg#bomb');
     }
@@ -70,6 +71,6 @@ try{
     assert.deepEqual(errors,[]);await writeFile(path.join(scratch,'result.json'),JSON.stringify({passed:true,package:pkg,errors},null,2));
     console.log('PASS shared bomb icon in matchbar, roster, observer, inventory, radar and killfeed; evidence: '+scratch);
 }finally{
-    if(origin&&control)try{await control.request.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data:{kind:'stop'},timeout:2000});}catch{}
-    await browser?.close();if(host.exitCode===null)host.kill();await writeFile(path.join(scratch,'host.log'),output);
+    if(origin&&control)try{await control.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data:{kind:'stop'},timeout:2000});}catch{}
+    await control?.dispose();await browser?.close();if(host.exitCode===null)host.kill();await writeFile(path.join(scratch,'host.log'),output);
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
 import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {chromium,request} from 'playwright';
 const tool=path.resolve(sdkToolPath);
 const pkg=path.resolve(process.argv[2]);
 const scratch=await mkdtemp(path.resolve('artifacts/playercam-warm-browser-')),file=path.join(scratch,'fixture.json');
@@ -23,7 +23,7 @@ const seekSnapshots=seekSessions.map((sessionId,i)=>{
 });
 const newMatch=structuredClone(base);newMatch.managedMatch={...newMatch.managedMatch,id:'new-match',teamA:{...newMatch.managedMatch.teamA,id:'C'},teamB:{...newMatch.managedMatch.teamB,id:'D'},ct:{...newMatch.managedMatch.ct,teamId:'C'},t:{...newMatch.managedMatch.t,teamId:'D'}};newMatch.game.managedMatch=newMatch.managedMatch;
 const newMap=structuredClone(newMatch);newMap.game.map='de_inferno';
-fixture.snapshots=[base,...cutSnapshots,absent,structuredClone(base),...seekSnapshots,newMatch,newMap];fixture.loop=false;await writeFile(file,JSON.stringify(fixture));
+fixture.snapshots=[base,...cutSnapshots,absent,structuredClone(base),...seekSnapshots,newMatch,newMap];fixture.intervalMilliseconds=5000;fixture.loop=false;await writeFile(file,JSON.stringify(fixture));
 const localCameras=process.env.SOU_TEST_LOCAL_CAMERAS==='1';
 let wireSession=null,gameMessages=0;const forwardedSeekSessions=new Set();
 const camera=n=>(localCameras?'/playercams/local/view/'+n.toString(16).padStart(32,'0'):'https://getsou.cam/playercams/view')+'#'+n.toString(16).padStart(32,'0')+':'+(n+100).toString(16).padStart(64,'0');
@@ -32,6 +32,10 @@ let output='',origin,browser,control,diagnosticPage;host.stdout.on('data',v=>out
 const until=async fn=>{const end=Date.now()+30000;while(!await fn()){if(Date.now()>end)throw Error('Timeout '+output);await new Promise(r=>setTimeout(r,25));}};
 try{
     await until(()=>/Development preview: (http:\/\/127\.0\.0\.1:\d+\/)/.test(output));origin=output.match(/Development preview: (http:\/\/127\.0\.0\.1:\d+\/)/)[1];
+    // Hold the first snapshot before browser startup so camera cuts are driven only by explicit steps.
+    control=await request.newContext();await control.get(origin);
+    const command=async data=>{const r=await control.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data});assert(r.ok(),await r.text());};
+    await command({kind:'pause'});
     browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
     const context=await browser.newContext({viewport:{width:1920,height:1080},reducedMotion:'reduce'}),unexpected=[],requests=[];
     // The dev tool fixes the source session ID. Inject complete public V3 game
@@ -69,9 +73,6 @@ try{
         if(u.origin===new URL(origin).origin)return route.continue();
         unexpected.push(u.origin+u.pathname);return route.abort();
     });
-    control=await context.newPage();await control.goto(origin);
-    const command=async data=>{const r=await control.request.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data});assert(r.ok(),await r.text());};
-    await command({kind:'pause'});
     const manifest=JSON.parse(await readFile(path.join(pkg,'hud.json'),'utf8'));
     assert.equal(manifest.id,'sou-basic-wasm');assert.equal(manifest.sdkVersion,sdkVersion);
     const page=await context.newPage(),errors=[];
@@ -171,6 +172,6 @@ try{
     console.error('Camera test evidence: '+scratch);
     throw error;
 }finally{
-    if(origin&&control)try{await control.request.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data:{kind:'stop'},timeout:2000});}catch{}
-    await browser?.close();if(host.exitCode===null)host.kill();await writeFile(path.join(scratch,'host.log'),output);
+    if(origin&&control)try{await control.post(new URL('__dev/command',origin).href,{headers:{'X-SOU-DEV':'1'},data:{kind:'stop'},timeout:2000});}catch{}
+    await control?.dispose();await browser?.close();if(host.exitCode===null)host.kill();await writeFile(path.join(scratch,'host.log'),output);
 }
