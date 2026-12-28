@@ -99,6 +99,14 @@ static class BroadcastReferenceTests
         _ = roundPulse.Project(flashContext);
         check(roundPulse.Project(flashContext with { Snapshot = flashContext.Snapshot! with { Game = flashContext.Game! with { RoundNumber = 6 } }, Now = now.AddSeconds(4) }).Markers.Any(marker => marker.Kind == "flash"), "new round identity resets the bounded flash pulse state");
         check(new RadarProjection().Project(Context(game with { Bomb = new(BombStatus.Unknown, null, player.Position, null), RoundBomb = BombStatus.Exploded })).Markers.All(marker => marker.Key != "bomb"), "terminal round bomb state does not become a dropped bomb when the detailed bomb state is unknown");
+        check(MatchPresentation.IsLiveRound(game) && MatchPresentation.IsLiveRound(game with { Countdown = new(CountdownPhase.Bomb, 30) }) &&
+            MatchPresentation.IsLiveRound(game with { Countdown = new(CountdownPhase.Defuse, 4) }), "portrait map series stays hidden during live combat and bomb/defuse play");
+        check(!MatchPresentation.IsLiveRound(null) && !MatchPresentation.IsLiveRound(freeze) &&
+            !MatchPresentation.IsLiveRound(game with { RoundPhase = RoundPhase.Over }) &&
+            !MatchPresentation.IsLiveRound(game with { Phase = MatchPhase.GameOver }) &&
+            !MatchPresentation.IsLiveRound(game with { Phase = MatchPhase.Warmup }), "portrait map series returns in freeze, round over, warmup, match end and before game data");
+        check(new[] { CountdownPhase.Paused, CountdownPhase.TimeoutCounterTerrorists, CountdownPhase.TimeoutTerrorists }.All(phase =>
+            !MatchPresentation.IsLiveRound(game with { Countdown = new(phase, 30) })), "pause and either team's timeout show the map series even with a retained live round phase");
         check(!MatchPresentation.ShowHistory(game) && !MatchPresentation.ShowHistory(game with { RoundPhase = RoundPhase.Over, Countdown = new(CountdownPhase.Over, 3) }), "live combat and ended round do not expose the round-history area");
         check(MatchPresentation.ShowHistory(freeze) && MatchPresentation.ShowHistory(game with { Countdown = new(CountdownPhase.Paused, null) }) && MatchPresentation.ShowHistory(game with { Countdown = new(CountdownPhase.TimeoutCounterTerrorists, 30) }), "freeze, actual pause and team timeout show results even when the source retains live round phase");
         check(!MatchPresentation.ShowHistory(freeze with { Bomb = new(BombStatus.Planted, null, null, 10) }) && !MatchPresentation.ShowHistory(freeze with { RoundBomb = BombStatus.Defusing }) && !MatchPresentation.ShowHistory(freeze with { Countdown = new(CountdownPhase.Defuse, 4) }), "actual bomb/defuse data excludes round history before any stale freeze state");

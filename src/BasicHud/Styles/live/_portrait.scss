@@ -1,0 +1,609 @@
+// Dedicated 1080 x 1920 composition, reusing the normal live components and subscriptions.
+.hud.scene-live.scene-live-portrait {
+    width: min(100cqw, 56.25cqh);
+    aspect-ratio: 9 / 16;
+    font-size: min(1.777778cqw, 1cqh);
+    isolation: isolate;
+    // At 1080 x 1920: a transparent 1080 x 930 game window at x0 / y205.
+    --portrait-game-top: 10.6770833333%;
+    --portrait-game-height: 48.4375%;
+    background: linear-gradient(
+        to bottom,
+        var(--broadcast-blue) 0 var(--portrait-game-top),
+        transparent 0
+            calc(var(--portrait-game-top) + var(--portrait-game-height)),
+        var(--broadcast-blue) 0
+    );
+    --portrait-safe-inline: 3cqw;
+    --portrait-safe-top: 2cqw;
+    --portrait-observer-height: 11cqw;
+    --portrait-panel-top: calc(
+        var(--portrait-game-top) + var(--portrait-game-height)
+    );
+    --portrait-team-heading-height: 4.2cqw;
+    --portrait-team-heading-gap: 1.2cqw;
+    --portrait-player-gap: 1.8cqw;
+    // The area below y1135 is 785px high on the 1080 x 1920 canvas.
+    --portrait-lower-height: 72.6851851852cqw;
+    --portrait-radar-art-bottom: 1;
+    --portrait-series-columns: 1;
+    --portrait-series-rows: 1;
+    --portrait-series-height: 0cqw;
+    --portrait-branding-height: 0cqw;
+    --portrait-branding-gap: 0cqw;
+    --portrait-killfeed-top: calc(
+        var(--portrait-game-top) + 1cqw + var(--portrait-branding-height) +
+            var(--portrait-branding-gap)
+    );
+    --portrait-footer-gap: 1cqw;
+    --portrait-radar-available: calc(
+        var(--portrait-lower-height) - var(--portrait-series-height) - var(
+                --portrait-footer-gap
+            ) -
+            0.3888888889cqw
+    );
+    --portrait-radar-size: min(
+        64cqw,
+        var(--portrait-radar-available),
+        calc(
+            (var(--portrait-radar-available) - var(--portrait-safe-inline)) /
+                var(--portrait-radar-art-bottom)
+        )
+    );
+    --portrait-series-top: calc(var(--portrait-panel-top) + 0.3888888889cqw);
+    --portrait-radar-top: calc(
+        var(--portrait-series-top) + var(--portrait-series-height) +
+            var(--portrait-footer-gap)
+    );
+
+    &:has(> .live-map-series) {
+        --portrait-series-height: calc(
+            var(--portrait-series-rows) * 5.6cqw +
+                (var(--portrait-series-rows) - 1) * 0.4cqw
+        );
+    }
+    &:has(> .live-map-series > article:nth-child(2)) {
+        --portrait-series-columns: 2;
+    }
+    &:has(> .live-map-series > article:nth-child(3)) {
+        --portrait-series-columns: 3;
+    }
+    &:has(> .live-map-series > article:nth-child(4)) {
+        --portrait-series-rows: 2;
+    }
+    &:has(> .live-map-series > article:nth-child(7)) {
+        --portrait-series-rows: 3;
+    }
+    &:has(> .live-branding) {
+        --portrait-branding-height: 9.1cqw;
+        --portrait-branding-gap: 1cqw;
+    }
+    // Terrain alpha bounds fit the complete map below the reserved series strip.
+    @each $map,
+        $bottom
+            in (
+                "de_ancient": 0.99,
+                "de_anubis": 0.967,
+                "de_cache": 0.842,
+                "de_dust2": 0.983,
+                "de_inferno": 0.933,
+                "de_mirage": 0.854,
+                "de_nuke": 0.975,
+                "de_overpass": 1,
+                "de_train": 0.904,
+                "de_vertigo": 1
+            )
+    {
+        &:has(> .radar-widget > svg > image[href$="/#{$map}/radar.png"]) {
+            --portrait-radar-art-bottom: #{$bottom};
+        }
+    }
+    --portrait-caption-height: 4.5cqw;
+    --portrait-score-height: 12.3cqw;
+    --matchbar-left: 0cqw;
+    --matchbar-top: 0cqw;
+    --matchbar-width: 100%;
+    --matchbar-height: calc(
+        var(--portrait-safe-top) + var(--portrait-caption-height) +
+            var(--portrait-score-height)
+    );
+    --mvp-height: 50cqw;
+    --mvp-gap: 1cqw;
+    --utility-height: 2.5cqw;
+
+    // Paint to the canvas edges; keep the existing content position as safe padding.
+    .scoreboard {
+        box-sizing: border-box;
+        padding: var(--portrait-safe-top) var(--portrait-safe-inline) 0;
+        background: linear-gradient(
+            to bottom,
+            #061641
+                calc(var(--portrait-safe-top) + var(--portrait-caption-height)),
+            var(--broadcast-blue) 0
+        );
+    }
+    .caption {
+        height: var(--portrait-caption-height);
+        font-size: 3.6cqw;
+        grid-template-columns: minmax(0, 1fr) 8cqw minmax(0, 1fr);
+        gap: 1cqw;
+        padding-inline: 1cqw;
+    }
+    .caption-brand {
+        width: 8cqw;
+        height: 2.5cqw;
+    }
+    .score-strip {
+        height: var(--portrait-score-height);
+        grid-template-columns: minmax(0, 1fr) 9.5cqw 20cqw 9.5cqw minmax(0, 1fr);
+    }
+    .team-heading {
+        grid-template-columns: 10.5cqw 1.2cqw;
+        justify-content: center;
+        gap: 1.2cqw;
+        padding: 0.2cqw 1cqw;
+    }
+    .team-heading.t {
+        grid-template-columns: 1.2cqw 10.5cqw;
+    }
+    .team-heading .team-logo {
+        width: 10.5cqw;
+        height: 10.5cqw;
+    }
+    .team-heading:not(:has(.team-logo)) .team-name {
+        font-size: 3.8cqw;
+        text-align: center;
+    }
+    .team-heading:not(:has(.team-logo)) .team-identity {
+        gap: 1.5cqw;
+    }
+    .team-heading .series-wins {
+        gap: 0.35cqw;
+    }
+    .series-wins i {
+        width: 1.2cqw;
+        height: 1.2cqw;
+    }
+    .score {
+        font-size: 8.5cqw;
+    }
+    .clock-label {
+        font-size: 3.6cqw;
+    }
+    .clock strong {
+        font-size: 5.6cqw;
+    }
+    .bomb-dial {
+        width: 10.5cqw;
+        height: 10.5cqw;
+    }
+    .bomb-state-symbol {
+        width: 6.8cqw;
+        height: 6.8cqw;
+    }
+
+    > .round-history {
+        top: var(--portrait-killfeed-top);
+        left: 3%;
+        width: 94%;
+        height: 3.8cqw;
+    }
+    .radar-widget {
+        left: calc((100cqw - var(--portrait-radar-size)) / 2);
+        top: var(--portrait-radar-top);
+        width: var(--portrait-radar-size);
+        height: var(--portrait-radar-size);
+    }
+    .live-branding {
+        left: auto;
+        top: calc(var(--portrait-game-top) + 1cqw);
+        right: 3cqw;
+        width: 50.4cqw;
+        max-width: 50.4cqw;
+        height: var(--portrait-branding-height);
+        justify-content: flex-end;
+        gap: 1cqw;
+        z-index: 20;
+    }
+    .live-branding .sponsor-image,
+    .live-competition-logo {
+        max-width: 23.8cqw;
+    }
+    .killfeed {
+        top: var(--portrait-killfeed-top);
+        left: auto;
+        right: 3cqw;
+        width: max-content;
+        max-width: 94cqw;
+        gap: 0.3cqw;
+        z-index: 20;
+    }
+    .kill-event {
+        font-size: 3cqw;
+        min-height: 1.7em;
+        padding-block: 0.2em;
+    }
+    .live-map-series {
+        left: 26cqw;
+        top: var(--portrait-series-top);
+        width: 48cqw;
+        height: var(--portrait-series-height);
+        display: grid;
+        grid-template-columns: repeat(
+            var(--portrait-series-columns),
+            minmax(0, 1fr)
+        );
+        grid-auto-rows: 5.6cqw;
+        gap: 0.4cqw;
+        opacity: 1;
+        visibility: visible;
+        transition:
+            opacity 360ms ease,
+            visibility 0s;
+    }
+    // Keep the section in place; only its paint and child transforms change.
+    .live-map-series[data-series-hidden="true"] {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+            opacity 260ms ease,
+            visibility 0s 320ms;
+    }
+    .live-map-series[data-series-hidden="true"] article {
+        transform: translateY(0.6cqw) scale(0.98);
+        transition-duration: 320ms;
+    }
+    .live-map-series article {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) max-content;
+        grid-template-rows: 3cqw 2.2cqw;
+        grid-template-areas: "name score" "pick pick";
+        gap: 0.1cqw 0.3cqw;
+        padding: 0.1cqw 0.3cqw;
+        font-family: "sOU BarlowCondensed", sans-serif;
+        transform: translateY(0) scale(1);
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .live-map-series,
+        .live-map-series[data-series-hidden="true"],
+        .live-map-series article {
+            transition: none;
+        }
+        .live-map-series[data-series-hidden="true"] article {
+            transform: none;
+        }
+    }
+    .live-map-series strong {
+        grid-area: name;
+        font-size: 3cqw;
+        line-height: 1;
+        text-align: center;
+    }
+    .live-map-series .map-result,
+    .live-map-series .map-current-dot {
+        grid-area: score;
+        font-size: 3cqw;
+        line-height: 1;
+    }
+    .live-map-series .map-current-dot {
+        width: 0.8cqw;
+        height: 0.8cqw;
+        justify-self: center;
+    }
+    .live-map-series .map-pick {
+        grid-area: pick;
+        font-size: 2.2cqw;
+        line-height: 1;
+    }
+
+    // Original two-row portrait cards; only their background layers become translucent.
+    .roster {
+        width: calc(21% + var(--portrait-safe-inline));
+        // Include the heading above the cards when centering the whole team block.
+        top: calc(
+            (var(--portrait-panel-top) + 100%) / 2 +
+                (
+                    var(--portrait-team-heading-height) +
+                        var(--portrait-team-heading-gap)
+                ) /
+                2
+        );
+        bottom: auto;
+        transform: translateY(-50%);
+    }
+    .roster.ct {
+        left: 0;
+    }
+    .roster.t {
+        right: 0;
+    }
+    .roster-heading {
+        left: var(--portrait-safe-inline);
+        right: 0;
+        top: calc(
+            -1 *
+                (
+                    var(--portrait-team-heading-height) +
+                        var(--portrait-team-heading-gap)
+                )
+        );
+        height: var(--portrait-team-heading-height);
+    }
+    .roster.ct .roster-heading {
+        justify-content: flex-end;
+    }
+    .roster.t .roster-heading {
+        left: 0;
+        right: var(--portrait-safe-inline);
+        justify-content: flex-start;
+    }
+    .roster-heading .roster-team-name {
+        padding: 0.1cqw 0.8cqw;
+        font-size: 3.6cqw;
+    }
+    .roster .live-player {
+        --card-name-size: 4.1cqw;
+        grid-template-columns:
+            calc(2.4cqw + var(--portrait-safe-inline))
+            minmax(0, 1fr);
+        grid-template-rows: 4.5cqw 6.1cqw;
+        grid-template-areas: "slot identity" "slot loadout";
+        height: 10.6cqw;
+        background: color-mix(in srgb, var(--card-empty) 25%, transparent);
+    }
+    .roster .live-player:not(.is-dead)::before {
+        background: color-mix(in srgb, var(--card-fill) 35%, transparent);
+    }
+    .roster .live-player + .live-player {
+        margin-top: var(--portrait-player-gap);
+    }
+    .roster.t .live-player {
+        grid-template-columns: minmax(0, 1fr) calc(
+                2.4cqw + var(--portrait-safe-inline)
+            );
+        grid-template-areas: "identity slot" "loadout slot";
+    }
+    .roster .live-player.is-observed {
+        background: color-mix(in srgb, var(--card-empty) 25%, transparent);
+        outline-width: 0.18cqw;
+        box-shadow:
+            0 0.27cqw 0.8cqw #0009,
+            0 0 0.4cqw #fff6;
+    }
+    .roster .live-player.is-dead {
+        width: calc(20cqw + var(--portrait-safe-inline));
+        grid-template-columns:
+            calc(2.4cqw + var(--portrait-safe-inline))
+            minmax(0, 1fr) 5cqw;
+        grid-template-areas: "slot identity death" "slot identity death";
+        background: color-mix(in srgb, #454545b8 50%, transparent);
+    }
+    .roster.t .live-player.is-dead {
+        grid-template-columns: 5cqw minmax(0, 1fr) calc(
+                2.4cqw + var(--portrait-safe-inline)
+            );
+        grid-template-areas: "death identity slot" "death identity slot";
+    }
+    .roster .card-slot {
+        padding-inline-start: var(--portrait-safe-inline);
+        grid-template-rows: 4.5cqw 6.1cqw;
+        align-content: stretch;
+    }
+    .roster.t .card-slot {
+        padding-inline: 0 var(--portrait-safe-inline);
+    }
+    .card-slot-equipment {
+        display: grid;
+        grid-row: 2;
+        grid-template-rows: repeat(2, 2.4cqw);
+        align-content: center;
+        justify-items: center;
+        align-self: stretch;
+        width: 100%;
+        gap: 0.3cqw;
+    }
+    .card-slot-equipment > span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .roster .card-slot-equipment .hud-ui-icon {
+        --icon-height: 2.4cqw;
+        color: inherit;
+    }
+    .roster .card-identity {
+        grid-template-rows: 1fr;
+        padding-inline: 0.8cqw;
+    }
+    .roster.t .card-identity {
+        padding-inline: 0.8cqw;
+    }
+    .roster .live-player.is-dead .card-identity {
+        padding-inline: 0.5cqw;
+    }
+    .roster .card-stats,
+    .roster .card-money,
+    .roster .card-portrait,
+    .roster .card-equipment {
+        display: none;
+    }
+    .roster .card-loadout,
+    .roster.t .card-loadout {
+        padding: 0.35cqw 0.5cqw;
+        grid-template-rows: minmax(0, 1fr);
+    }
+    .roster .card-armament {
+        grid-template-columns: minmax(0, 1fr) max-content;
+        align-items: center;
+        gap: 0.2cqw;
+    }
+    .roster.t .card-armament {
+        grid-template-columns: max-content minmax(0, 1fr);
+    }
+    .roster .card-health {
+        min-inline-size: 0;
+        font-size: 5.2cqw;
+    }
+    .roster .card-armament .weapon-cell {
+        height: 4cqw;
+        align-items: center;
+    }
+    .roster .card-armament .roster-weapon {
+        --icon-height: 4cqw;
+        --icon-max-width: 100%;
+    }
+    .roster .card-death .hud-ui-icon {
+        --icon-height: 7cqw;
+    }
+    .round-kill-indicator .hud-ui-icon {
+        --icon-height: 2cqw;
+    }
+
+    .observed {
+        left: 18cqw;
+        width: 64cqw;
+        height: var(--portrait-observer-height);
+        top: calc(
+            var(--portrait-game-top) +
+                var(--portrait-game-height) - var(--portrait-safe-inline) - var(
+                    --portrait-observer-height
+                )
+        );
+        bottom: auto;
+        box-sizing: border-box;
+        padding: 0;
+        background: var(--card-fill, var(--broadcast-blue));
+        display: grid;
+        grid-template-columns: var(--portrait-observer-height) minmax(0, 1fr);
+    }
+    .observed-hero {
+        height: var(--portrait-observer-height);
+    }
+    .observed-summary {
+        grid-template-columns: 5cqw minmax(0, 1fr) max-content;
+        grid-template-rows: 6cqw 4cqw;
+        grid-template-areas: "team name vitals" ". loadout loadout";
+        column-gap: 1cqw;
+        row-gap: 0.2cqw;
+        min-height: var(--portrait-observer-height);
+        padding: 0.4cqw 0.8cqw;
+    }
+    .observed-health-track {
+        height: 0.26cqw;
+    }
+    .observed-team {
+        width: 5cqw;
+        height: 5cqw;
+    }
+    .observed .observer-slot {
+        width: 5cqw;
+        height: 5.6cqw;
+        font-size: 3.8cqw;
+    }
+    .observed .player-name {
+        font-size: 4.8cqw;
+    }
+    .observed-stats {
+        display: none;
+    }
+    .observed-loadout {
+        width: 100%;
+        justify-content: flex-end;
+        gap: 1cqw;
+    }
+    .observed-loadout > .weapon-cell {
+        flex-basis: 12cqw;
+        width: 12cqw;
+        max-width: 12cqw;
+        height: 4.8cqw;
+    }
+    .observed-weapon {
+        --icon-height: 4.8cqw;
+        --icon-max-width: 12cqw;
+    }
+    .observed .ammo {
+        font-size: 4cqw;
+        gap: 1.2cqw;
+    }
+    .observed .ammo-symbol,
+    .observed-armor .hud-ui-icon {
+        --icon-height: 3.5cqw;
+    }
+    .observed-health {
+        font-size: 6cqw;
+    }
+
+    .round-mvp {
+        left: var(--portrait-safe-inline);
+        width: calc(100% - 2 * var(--portrait-safe-inline));
+        top: calc(
+            var(--portrait-game-top) + var(--portrait-game-height) /
+                2 - var(--mvp-height) * var(--mvp-progress, 1) / 2
+        );
+        bottom: auto;
+        grid-template-columns: 36cqw minmax(0, 1fr);
+        gap: 3cqw;
+        padding-inline: var(--portrait-safe-inline);
+        background: color-mix(in srgb, var(--broadcast-blue) 80%, transparent);
+    }
+    .mvp-details {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 0.8cqw;
+    }
+    .mvp-round {
+        font-size: 4.8cqw;
+        line-height: 1.15;
+    }
+    .mvp-name {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: 8cqw;
+        line-height: 1.15;
+    }
+    .mvp-stats {
+        font-size: 4cqw;
+        line-height: 1.15;
+    }
+    .mvp-stats b {
+        font-size: 5.2cqw;
+    }
+
+    .replay-label {
+        top: calc(var(--portrait-game-top) + 1cqw);
+        left: 3cqw;
+        max-width: 24cqw;
+    }
+    .lower-third {
+        left: 4cqw;
+        width: 92cqw;
+        bottom: 85cqw;
+    }
+    .ticker {
+        left: 3cqw;
+        width: 94cqw;
+    }
+    // Round history replaces the game-overlay killfeed during freeze.
+    &:has(> .round-history) .killfeed,
+    &:has(> .round-mvp) > .round-history {
+        display: none;
+    }
+    // Newest events are last; show two rows over the game.
+    .kill-event:nth-last-child(n + 3) {
+        display: none;
+    }
+    .round-kill-indicator {
+        gap: 0.15cqw;
+    }
+    .observed .portrait {
+        --avatar-fit: cover;
+        object-fit: cover;
+    }
+}

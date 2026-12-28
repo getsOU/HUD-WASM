@@ -18,6 +18,10 @@
             "label": "Live"
           },
           {
+            "name": "live-portrait",
+            "label": "Live Hochkant"
+          },
+          {
             "name": "prematch",
             "label": "Prematch"
           },

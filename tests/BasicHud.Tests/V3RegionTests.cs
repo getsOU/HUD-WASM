@@ -123,13 +123,22 @@ internal static class V3RegionTests
         var roundFreeze = Frame(source with { Revision = 14, Game = roundGame with { RoundPhase = RoundPhase.FreezeTime } });
         check(!Same(roundLive, roundFreeze, HudArea.Player, keys[0]) && Same(roundLive, roundFreeze, HudArea.Observed),
             "freeze refreshes playercard round-kill visibility without adding an observer dependency");
+        check(!Same(roundLive, roundFreeze, HudArea.Series) && Same(pose, ammo, HudArea.Series),
+            "phase-only updates refresh map-series visibility while movement and ammunition leave it unchanged");
         var waitingSource = source with { Revision = 15, Game = null, Freshness = DataFreshness.Waiting, ManagedMatch = match with { StartsAt = now.AddMinutes(5) } };
         var waitingStart = Frame(waitingSource);
+        check(!Same(roundLive, waitingStart, HudArea.Waiting),
+            "waiting display refreshes when GSI disappears while a managed-match graph remains available");
         var waitingDelay = Frame(waitingSource with { Revision = 16, ManagedMatch = waitingSource.ManagedMatch! with { DelayedStartsAt = now.AddMinutes(15) } });
         check(waitingDelay.Game!.ManagedMatch?.DelayedStartsAt == now.AddMinutes(15) && !Same(waitingStart, waitingDelay, HudArea.Presentation),
             "v3 SDK carries a delayed start before GSI and updates the presentation region when only that field changes");
         var removedDelay = Frame(waitingSource with { Revision = 17 });
         check(removedDelay.Game!.ManagedMatch?.DelayedStartsAt is null && !Same(waitingDelay, removedDelay, HudArea.Presentation),
             "removing a delayed start propagates through the v3 graph and invalidates the start display");
+        var seriesLive = Frame(source with { Revision = 18 });
+        var seriesTick = Frame(source with { Revision = 19, Game = source.Game with { Countdown = new(CountdownPhase.Live, 89) } });
+        var seriesPause = Frame(source with { Revision = 20, Game = source.Game with { Countdown = new(CountdownPhase.Paused, 89) } });
+        check(Same(seriesLive, seriesTick, HudArea.Series) && !Same(seriesTick, seriesPause, HudArea.Series) && !seriesPause.Game!.IsCompatibilitySnapshotCreated,
+            "map series observes countdown phase changes without refreshing each clock tick or materializing a compatibility snapshot");
     }
 }

@@ -23,13 +23,13 @@ public static class CameraRoster
     public static IReadOnlySet<string> VisibleCameras(BroadcastContext context, string scene)
     {
         var options = context.Panel is null ? DisplayOptions.Default : DisplayOptions.FromPanel(context.Panel);
-        if (scene == "live") return options.ShowObservedPlayer && context.Game?.ObservedPlayer?.SteamId is { } id ? new HashSet<string>([id], StringComparer.Ordinal) : new HashSet<string>();
+        if (SceneSelection.IsLive(scene)) return options.ShowObservedPlayer && context.Game?.ObservedPlayer?.SteamId is { } id ? new HashSet<string>([id], StringComparer.Ordinal) : new HashSet<string>();
         return IsScene(scene) && options.ShowRosters
             ? Players(context, scene == "roster-right").Select(player => player.SteamId).OfType<string>().ToHashSet(StringComparer.Ordinal) : new HashSet<string>();
     }
     public static bool PoolEnabled(BroadcastContext context, string scene)
     {
         var options = context.Panel is null ? DisplayOptions.Default : DisplayOptions.FromPanel(context.Panel);
-        return scene == "live" ? options.ShowObservedPlayer : IsScene(scene) && options.ShowRosters;
+        return SceneSelection.IsLive(scene) ? options.ShowObservedPlayer : IsScene(scene) && options.ShowRosters;
     }
 }

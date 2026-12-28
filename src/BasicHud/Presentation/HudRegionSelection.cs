@@ -116,7 +116,9 @@ public sealed class HudRegionSelection(HudSessionSnapshot<HudOptions> frame, obj
                     foreach (var player in graph.Players.OrderBy(player => player.Key, StringComparer.Ordinal))
                     { values.Add(player.Key); values.Add(player.Value.Identity); values.Add(player.Value.Statistics); }
                 break;
-            case HudArea.Series: values.Add(info?.Map); Match(); break;
+            case HudArea.Series:
+                values.Add(info?.Map); values.Add(info?.Phase); values.Add(info?.RoundPhase);
+                values.Add(info?.RoundBomb); values.Add(graph?.Clock?.Countdown?.Phase); values.Add(graph?.Clock?.Bomb?.State); Match(); break;
             case HudArea.CtRoster:
             case HudArea.TRoster:
                 var side = area == HudArea.CtRoster ? TeamSide.CounterTerrorists : TeamSide.Terrorists;
@@ -154,7 +156,7 @@ public sealed class HudRegionSelection(HudSessionSnapshot<HudOptions> frame, obj
             case HudArea.Killfeed:
                 values.Add(info?.Map); Match(); Field("display", "hideTrades"); OrderedObjects(HudObjectKindV3.Kill, graph?.KillOrder); break;
             case HudArea.Waiting:
-                values.Add(graph is not null); break;
+                values.Add(graph?.Info is not null); break;
             case HudArea.Sponsors: Match(); Section("branding"); Field("display", "hideSponsors"); break;
             case HudArea.Production: Section("production"); break;
             case HudArea.Presentation:

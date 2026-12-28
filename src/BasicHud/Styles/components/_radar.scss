@@ -21,7 +21,7 @@
 .radar-marker.ct {
     --radar-side: #5ab8f4;
 }
-/* NYXIA's 50 ms linear target-to-target movement; keys reset discontinuities. */
+/* Preserve the original projectile motion; player motion uses its own compositor layer. */
 .radar-marker.player,
 .radar-marker.grenade {
     transition: transform 50ms linear;
@@ -34,13 +34,14 @@
 }
 .radar-player {
     position: absolute;
+    left: 0;
+    top: 0;
     width: 0;
     height: 0;
     z-index: 15;
     color: #c9d0d9;
-    transition:
-        left 50ms linear,
-        top 50ms linear;
+    visibility: hidden;
+    will-change: transform;
 }
 .radar-player.ct {
     color: #5ab8f4;
@@ -117,6 +118,7 @@
 .bolt-digit {
     display: flex;
     justify-content: center;
+    align-items: center;
     background: none;
     color: black;
     font-family: "sOU Arimo", sans-serif;
@@ -127,6 +129,19 @@
     line-height: 5.6cqw;
     text-shadow: 0 0 1.2cqw #fff3;
     transform: scale(var(--marker-scale)) translate(-50%, -50%);
+}
+.radar-digit {
+    display: block;
+    flex: none;
+    width: 1em;
+    // Arimo Bold hhea metrics: (1854 + 434 + 67) / 2048 font units.
+    height: 1.14990234375em;
+    overflow: visible;
+    fill: currentColor;
+    filter: drop-shadow(0 0 0.6cqw #fff3);
+}
+.radar-digit-text {
+    display: none;
 }
 .radar-player.active .bolt-digit {
     font-size: 5cqw;

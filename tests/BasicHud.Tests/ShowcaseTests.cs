@@ -28,6 +28,9 @@ static class ShowcaseTests
         check(routes.SequenceEqual(SceneSelection.Names.Skip(1).Select(name => "views/" + name)), "every presentation scene is declared in the shipped manifest");
         check(SceneSelection.Resolve("?preview=live", "statistics") == "statistics" && SceneSelection.Resolve("views/veto?x=1", "break") == "veto", "explicit subviews override the main-output scene selector");
         check(SceneSelection.Resolve("views/unknown", "prematch") == "live", "unknown scene names do not select arbitrary content");
+        check(SceneSelection.Resolve("views/live-portrait?output=vertical", "statistics") == "live-portrait"
+            && SceneSelection.IsLive("live-portrait") && SceneSelection.IsLive("live") && !SceneSelection.IsLive("prematch"),
+            "the portrait subview stays live and overrides the shared main-output scene");
         var schema = JsonSerializer.Deserialize<HudPanelSection[]>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "panel.json")), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
         check(schema.SelectMany(section => section.Inputs).Select(field => field.Type).Distinct().Count() == 9, "shipped showcase panel exercises all nine supported field types");
         check(LiveProjection.Economy([player]).Money == "$1,000" && LiveProjection.Economy([player, player with { Money = null }]).Money == "—", "economy totals require every summand and preserve missing data");

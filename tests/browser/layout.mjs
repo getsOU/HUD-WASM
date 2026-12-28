@@ -125,7 +125,8 @@ try {
     }));
     const views = [
         "live",
-        ...manifest.subviews.map((v) => v.route.replace("views/", "")),
+        // The separate 9:16 composition has dedicated geometry and camera checks.
+        ...manifest.subviews.filter(v => v.route !== "views/live-portrait").map((v) => v.route.replace("views/", "")),
     ];
     const sizes = [
         [1920, 1080],

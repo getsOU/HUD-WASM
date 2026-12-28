@@ -154,7 +154,7 @@ try {
     copy.querySelectorAll('canvas').forEach(canvas => { canvas.removeAttribute('width'); canvas.removeAttribute('height'); });
     return copy.outerHTML;
   }));
-  const radar = () => hud.locator('.radar-player').evaluateAll(elements => JSON.stringify(elements.map(el => el.getAttribute('style'))));
+  const radar = () => hud.locator('.radar-player').evaluateAll(elements => JSON.stringify(elements.map(el => [el.dataset.radarX, el.dataset.radarY, el.querySelector('.bolt-digit')?.getAttribute('style')])));
   const checkVerticalHealth = async () => {
     const fills = await hud.locator('.roster .live-player:not(.is-dead)').evaluateAll(elements => elements.map(card => {
       const fill = getComputedStyle(card, '::before');
@@ -182,9 +182,14 @@ try {
     }
     assert.equal(fills.filter(fill => fill.health === 5).length, 2, 'five HP is exercised on both sides');
   };
-  await hud.waitForFunction(() => [...document.querySelectorAll('.hud-ui-icon use')].length > 0
-    && [...document.querySelectorAll('.hud-ui-icon use')].every(use => use.getBBox().width > 0));
-  const outlineIcons = await hud.locator('.hud-ui-icon').evaluateAll(icons => icons.map(icon => {
+  await hud.waitForFunction(() => {
+    const uses = [...document.querySelectorAll('.hud-ui-icon use')].filter(use => {
+      const box = use.ownerSVGElement.getBoundingClientRect();
+      return box.width > 0 && box.height > 0;
+    });
+    return uses.length > 0 && uses.every(use => use.getBBox().width > 0);
+  });
+  const outlineIcons = await hud.locator('.hud-ui-icon:visible').evaluateAll(icons => icons.map(icon => {
     const box = icon.getBoundingClientRect(), style = getComputedStyle(icon);
     return { width: box.width, height: box.height, stroke: style.stroke, color: style.color, filter: style.filter,
       label: icon.getAttribute('aria-label') };
@@ -603,7 +608,7 @@ try {
   for (const view of manifest.subviews) {
     await command({ kind: 'view', route: view.route });
     await hud.waitForURL(new URL(view.route, output).href);
-    await hud.locator('.presentation, .recording-scene, .camera-roster').waitFor();
+    await hud.locator(view.route === 'views/live-portrait' ? '.scene-live-portrait .scoreboard' : '.presentation, .recording-scene, .camera-roster').waitFor();
   }
   await command({ kind: 'view', route: '' });
   await hud.waitForURL(output);

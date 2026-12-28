@@ -16,6 +16,7 @@ public sealed record RadarMarker(string Key, string Label, double X, double Y, d
 }
 public sealed record RadarView(string Label, string? Overview, IReadOnlyList<RadarMarker> Markers, IReadOnlyList<RadarSite>? Sites = null)
 {
+    public string SampleKey { get; init; } = "";
     public string? Buyzones { get; init; }
     public bool IsBoltobserv { get; init; }
 }
@@ -26,11 +27,13 @@ public sealed class RadarProjection
     private double lastGameTime = double.MinValue;
     private long lastSequence = long.MinValue;
     private long motionGeneration;
+    private DateTimeOffset lastRadarReceipt;
     private bool? previousFresh;
     private RoundPhase? previousPhase;
     private string lastFrame = "", blockedFrame = "";
     private readonly Dictionary<string, Vector3State> positions = [];
     private readonly Dictionary<string, Vector3State> deadPositions = [];
+    private readonly Dictionary<string, long> playerJumps = [];
     private readonly Dictionary<string, FlashPulse> flashes = [];
     private sealed record FlashPulse(Vector3State Position, TeamSide? Side, DateTimeOffset StartedAt);
 
@@ -50,7 +53,14 @@ public sealed class RadarProjection
             var nextTimeline = $"{radar!.ConnectionId}:{radar.Epoch}";
             if (nextTimeline != timeline) { positions.Clear(); deadPositions.Clear(); timeline = nextTimeline; lastGameTime = double.MinValue; lastSequence = long.MinValue; }
             if (radar.GameTimeSeconds < lastGameTime || radar.Sequence < lastSequence) fresh = false;
-            else { lastGameTime = radar.GameTimeSeconds; lastSequence = radar.Sequence; lastFrame = frame; }
+            else
+            {
+                // A forward demo seek can retain connection, epoch and sequence order.
+                // Compare source time with receipt time so an ordinary delivery gap is not a seek.
+                if (lastGameTime != double.MinValue && radar.GameTimeSeconds - lastGameTime > 1 + Math.Max(0, (radar.ReceivedAt - lastRadarReceipt).TotalSeconds))
+                { positions.Clear(); deadPositions.Clear(); flashes.Clear(); motionGeneration++; }
+                lastGameTime = radar.GameTimeSeconds; lastSequence = radar.Sequence; lastFrame = frame; lastRadarReceipt = radar.ReceivedAt;
+            }
         }
         if (previousFresh != fresh)
         {
@@ -61,6 +71,7 @@ public sealed class RadarProjection
         var activeIds = context.Players.Take(64).Where(player => player.SteamId is not null).Select(player => player.SteamId!).ToHashSet(StringComparer.Ordinal);
         foreach (var old in positions.Keys.Where(id => !activeIds.Contains(id)).ToArray()) positions.Remove(old);
         foreach (var old in deadPositions.Keys.Where(id => !activeIds.Contains(id)).ToArray()) deadPositions.Remove(old);
+        foreach (var old in playerJumps.Keys.Where(id => !activeIds.Contains(id)).ToArray()) playerJumps.Remove(old);
         foreach (var player in context.Players.Take(64))
         {
             var hlae = fresh && player.SteamId is { } id && !radar!.Players.IsDefault ? radar.Players.FirstOrDefault(item => item.SteamId == id) : null;
@@ -79,7 +90,13 @@ public sealed class RadarProjection
             {
                 if (game?.Phase == MatchPhase.Warmup || game?.Mode == GameMode.Deathmatch) deadPositions.Remove(key);
                 if (deadPositions.TryGetValue(key, out var death)) { position = death; dead = true; }
-                else positions[key] = position!;
+                else
+                {
+                    // Cut a teleport instead of sweeping a marker across the map.
+                    if (positions.TryGetValue(key, out var previous) && Teleported(previous, position!))
+                        playerJumps[key] = playerJumps.GetValueOrDefault(key) + 1;
+                    positions[key] = position!;
+                }
             }
             raw.Add(("player:" + key, player.ObserverSlot is >= 0 and <= 9 ? player.ObserverSlot.ToString()! : "?", position!, forward, player.Side, dead, "player"));
         }
@@ -155,7 +172,7 @@ public sealed class RadarProjection
             Finite(item.Forward) && (item.Forward!.X != 0 || item.Forward.Y != 0) ? Math.Atan2(-item.Forward.Y, item.Forward.X) * 180 / Math.PI : null,
             item.Side, item.Dead, item.Kind, layer?.MinZ is { } minZ && item.Position.Z < minZ ? "lower" : layer?.MaxZ is { } maxZ && item.Position.Z >= maxZ ? "higher" : null)
             {
-                MotionKey = $"{resetKey}:{motionGeneration}:{timeline}:{(fresh ? "hlae" : "gsi")}:{overview}:{(bolt is null ? -1 : Array.FindIndex(bolt.Metadata!.Splits, split => item.Position.Z > split.Bounds!.Bottom && item.Position.Z < split.Bounds.Top))}:{item.Dead}:{item.Key}",
+                MotionKey = $"{resetKey}:{motionGeneration}:{timeline}:{(fresh ? "hlae" : "gsi")}:{overview}:{(bolt is null ? -1 : Array.FindIndex(bolt.Metadata!.Splits, split => item.Position.Z > split.Bounds!.Bottom && item.Position.Z < split.Bounds.Top))}:{item.Dead}:{item.Key}:{(player?.SteamId is { } motionId ? playerJumps.GetValueOrDefault(motionId) : 0)}",
                 Observed = player?.SteamId is { } id && id == game?.ObservedPlayer?.SteamId,
                 BombCarrier = player is not null && EquipmentPresentation.HasBomb(player, game),
                 Flashed = player?.Flashed is > 31,
@@ -168,9 +185,15 @@ public sealed class RadarProjection
         var label = calibrated ? "Custom overview" : bolt is not null ? $"{bolt.Name} · Boltobserv" : layer is not null && selected is { } chosen ? $"{chosen.Map.Name} · Valve overview" : "Relative positions · map unavailable";
         return new($"{label} · {(fresh ? "HLAE" : "GSI")}", calibrated || layer is not null || bolt is not null ? overview : null, markers, layer is not null && bolt is null ? selected?.Map.Sites : null)
         {
+            SampleKey = fresh ? $"hlae:{frame}" : $"gsi:{context.Snapshot?.SessionId}:{context.Snapshot?.Revision}",
             IsBoltobserv = bolt is not null,
             Buyzones = bolt is not null && (game?.RoundPhase == RoundPhase.FreezeTime || game?.Countdown?.Phase is CountdownPhase.FreezeTime or CountdownPhase.Warmup || game?.Phase == MatchPhase.Warmup) ? context.ResolveAsset(bolt.Buyzones) : null
         };
+    }
+    private static bool Teleported(Vector3State previous, Vector3State next)
+    {
+        var x = next.X - previous.X; var y = next.Y - previous.Y; var z = next.Z - previous.Z;
+        return x * x + y * y + z * z > 256 * 256;
     }
     private static double FlashOpacity(TimeSpan age) => age.TotalMilliseconds < 100 ? 0 : age.TotalMilliseconds < 1200 ? .8 : Math.Clamp((2200 - age.TotalMilliseconds) / 1000 * .8, 0, .8);
     private static bool Read(BroadcastContext context, string name, out double value) => double.TryParse(context.Text("radar", name), NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value) && Math.Abs(value) < 100_000_000;

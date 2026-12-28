@@ -26,7 +26,9 @@ jobs:
         shell: pwsh
         run: ./scripts/Build.ps1
       - name: Test Creator uploader without credentials or network access
-        run: python3 -m unittest discover -s tests/upload -v
+        run: |
+          python3 scripts/Generate-RadarDigits.py --check
+          python3 -m unittest discover -s tests/upload -v
       - name: Test selective v3 rendering in Chromium
         run: |
           npx playwright install --with-deps chromium
@@ -37,6 +39,8 @@ jobs:
           npm run test:camera-rosters -- artifacts/package
           SOU_TEST_LOCAL_CAMERAS=1 npm run test:camera-rosters -- artifacts/package
           npm run test:matchbar-killfeed -- artifacts/package
+          npm run test:portrait -- artifacts/package
+          npm run test:radar-motion -- artifacts/package
       - name: Verify release guards without publishing
         shell: pwsh
         run: |

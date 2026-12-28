@@ -28,3 +28,5 @@ The radar incorporates original GPLv3 Boltobserv map content and adaptations of 
 The sOU wordmark in `assets/branding/sou-wordmark.png` is the unmodified official local sOU branding asset (`src/SOU.Api/wwwroot/brand/sou-wordmark-icon.png` in the sOU project). The HUD displays it in white using CSS. The sOU mark retains its owner's rights.
 
 Static Barlow, Barlow Condensed, Anton and Arimo font binaries are redistributed unmodified under SIL OFL-1.1. Copyright notices and complete licenses are preserved in `LICENSES/Barlow-OFL.txt`, `LICENSES/BarlowCondensed-OFL.txt`, `LICENSES/Anton-OFL.txt` and `LICENSES/Arimo-OFL.txt`. `LICENSES/fonts.json` records the pinned upstream URLs and SHA256 of every bundled font. These fonts retain their upstream licenses, independently of the HUD source license.
+
+`assets/radar-digits.svg` contains the unhinted digit and question-mark contours extracted from the same bundled Arimo Bold font under SIL OFL-1.1. Its source hash is embedded in the SVG; `scripts/Generate-RadarDigits.py` regenerates it using only Python's standard library. See `LICENSES/Arimo-OFL.txt`.

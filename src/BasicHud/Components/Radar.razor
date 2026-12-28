@@ -1,5 +1,5 @@
 @* Boltobserv marker shapes and layering are ported from upstream map.css; provenance ships in LICENSES. *@
-<section class="radar-widget @(View.IsBoltobserv ? "boltobserv-radar" : "") @(View.Overview is null ? "is-unavailable" : "")" aria-label="Radar positions">
+<section class="radar-widget @(View.IsBoltobserv ? "boltobserv-radar" : "") @(View.Overview is null ? "is-unavailable" : "")" data-radar-sample="@View.SampleKey" aria-label="Radar positions">
     @if (View.Overview is null) { <div class="radar-unavailable">Radar unavailable</div> }
     else
     {
@@ -34,9 +34,15 @@
     </svg>
     @foreach (var marker in View.Markers.Where(marker => marker.Kind == "player"))
     {
-        <div class="radar-player @PlayerPresentation.SideClass(marker.Side) @(marker.Dead ? "dead" : "") @(marker.Observed ? "active" : "") @(marker.BombCarrier ? "carrier" : "") @(marker.Flashed ? "flashed" : "")" style="left:@F(marker.X)%;top:@F(marker.Y)%;--marker-scale:@F(marker.Scale)" @key="(marker.Key, marker.MotionKey)" title="@marker.Label @(marker.Dead ? "dead" : "") @(marker.Observed ? "observed" : "")">
+        <div class="radar-player @PlayerPresentation.SideClass(marker.Side) @(marker.Dead ? "dead" : "") @(marker.Observed ? "active" : "") @(marker.BombCarrier ? "carrier" : "") @(marker.Flashed ? "flashed" : "")" data-radar-x="@F(marker.X)" data-radar-y="@F(marker.Y)" @key="(marker.Key, marker.MotionKey)" title="@marker.Label @(marker.Dead ? "dead" : "") @(marker.Observed ? "observed" : "")">
             <div class="bolt-dot @(marker.Angle is null ? "undirected" : "")" style="transform:rotate(@F(marker.Dead ? 0 : (marker.Angle ?? -45) + 45)deg) scale(@F(marker.Scale)) translate(-50%,-50%)"></div>
-            @if (!marker.Dead) { <div class="bolt-digit">@marker.Label</div> }
+            @if (!marker.Dead)
+            {
+                <div class="bolt-digit" style="--marker-scale:@F(marker.Scale)" role="img" aria-label="@marker.Label">
+                    <svg class="radar-digit" aria-hidden="true" focusable="false"><use href="@($"assets/radar-digits.svg#{DigitId(marker.Label)}")" width="100%" height="100%" /></svg>
+                    <span class="radar-digit-text" aria-hidden="true">@marker.Label</span>
+                </div>
+            }
         </div>
     }
     }
@@ -45,4 +51,5 @@
     [Parameter] public RadarView View { get; set; } = new("Relative world positions · no map", null, []);
     [Parameter] public EventCallback<string> OverviewFailed { get; set; }
     private static string F(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+    private static string DigitId(string label) => label.Length == 1 && label[0] is >= '0' and <= '9' ? $"digit-{label}" : "digit-unknown";
 }

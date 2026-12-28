@@ -2431,6 +2431,10 @@ textarea {
   min-width: 0;
 }
 
+.card-slot-equipment {
+  display: none;
+}
+
 .card-identity .player-name {
   min-width: 0;
   overflow: hidden;
@@ -2733,7 +2737,7 @@ textarea {
   --radar-side: #5ab8f4;
 }
 
-/* NYXIA's 50 ms linear target-to-target movement; keys reset discontinuities. */
+/* Preserve the original projectile motion; player motion uses its own compositor layer. */
 .radar-marker.player,
 .radar-marker.grenade {
   transition: transform 50ms linear;
@@ -2749,11 +2753,14 @@ textarea {
 
 .radar-player {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 0;
   height: 0;
   z-index: 15;
   color: #c9d0d9;
-  transition: left 50ms linear, top 50ms linear;
+  visibility: hidden;
+  will-change: transform;
 }
 
 .radar-player.ct {
@@ -2822,6 +2829,7 @@ textarea {
 .bolt-digit {
   display: flex;
   justify-content: center;
+  align-items: center;
   background: none;
   color: black;
   font-family: "sOU Arimo", sans-serif;
@@ -2832,6 +2840,20 @@ textarea {
   line-height: 5.6cqw;
   text-shadow: 0 0 1.2cqw rgba(255, 255, 255, 0.2);
   transform: scale(var(--marker-scale)) translate(-50%, -50%);
+}
+
+.radar-digit {
+  display: block;
+  flex: none;
+  width: 1em;
+  height: 1.1499023438em;
+  overflow: visible;
+  fill: currentColor;
+  filter: drop-shadow(0 0 0.6cqw rgba(255, 255, 255, 0.2));
+}
+
+.radar-digit-text {
+  display: none;
 }
 
 .radar-player.active .bolt-digit {
@@ -6244,4 +6266,560 @@ textarea {
   text-align: center;
   font-size: 1.3em;
   color: var(--muted);
+}
+
+.hud.scene-live.scene-live-portrait {
+  width: min(100cqw, 56.25cqh);
+  aspect-ratio: 9/16;
+  font-size: min(1.777778cqw, 1cqh);
+  isolation: isolate;
+  --portrait-game-top: 10.6770833333%;
+  --portrait-game-height: 48.4375%;
+  background: linear-gradient(to bottom, var(--broadcast-blue) 0 var(--portrait-game-top), transparent 0 calc(var(--portrait-game-top) + var(--portrait-game-height)), var(--broadcast-blue) 0);
+  --portrait-safe-inline: 3cqw;
+  --portrait-safe-top: 2cqw;
+  --portrait-observer-height: 11cqw;
+  --portrait-panel-top: calc(
+      var(--portrait-game-top) + var(--portrait-game-height)
+  );
+  --portrait-team-heading-height: 4.2cqw;
+  --portrait-team-heading-gap: 1.2cqw;
+  --portrait-player-gap: 1.8cqw;
+  --portrait-lower-height: 72.6851851852cqw;
+  --portrait-radar-art-bottom: 1;
+  --portrait-series-columns: 1;
+  --portrait-series-rows: 1;
+  --portrait-series-height: 0cqw;
+  --portrait-branding-height: 0cqw;
+  --portrait-branding-gap: 0cqw;
+  --portrait-killfeed-top: calc(
+      var(--portrait-game-top) + 1cqw + var(--portrait-branding-height) +
+          var(--portrait-branding-gap)
+  );
+  --portrait-footer-gap: 1cqw;
+  --portrait-radar-available: calc(
+      var(--portrait-lower-height) - var(--portrait-series-height) - var(
+              --portrait-footer-gap
+          ) -
+          0.3888888889cqw
+  );
+  --portrait-radar-size: min(
+      64cqw,
+      var(--portrait-radar-available),
+      calc(
+          (var(--portrait-radar-available) - var(--portrait-safe-inline)) /
+              var(--portrait-radar-art-bottom)
+      )
+  );
+  --portrait-series-top: calc(var(--portrait-panel-top) + 0.3888888889cqw);
+  --portrait-radar-top: calc(
+      var(--portrait-series-top) + var(--portrait-series-height) +
+          var(--portrait-footer-gap)
+  );
+}
+.hud.scene-live.scene-live-portrait:has(> .live-map-series) {
+  --portrait-series-height: calc(
+      var(--portrait-series-rows) * 5.6cqw +
+          (var(--portrait-series-rows) - 1) * 0.4cqw
+  );
+}
+.hud.scene-live.scene-live-portrait:has(> .live-map-series > article:nth-child(2)) {
+  --portrait-series-columns: 2;
+}
+.hud.scene-live.scene-live-portrait:has(> .live-map-series > article:nth-child(3)) {
+  --portrait-series-columns: 3;
+}
+.hud.scene-live.scene-live-portrait:has(> .live-map-series > article:nth-child(4)) {
+  --portrait-series-rows: 2;
+}
+.hud.scene-live.scene-live-portrait:has(> .live-map-series > article:nth-child(7)) {
+  --portrait-series-rows: 3;
+}
+.hud.scene-live.scene-live-portrait:has(> .live-branding) {
+  --portrait-branding-height: 9.1cqw;
+  --portrait-branding-gap: 1cqw;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_ancient/radar.png"]) {
+  --portrait-radar-art-bottom: 0.99;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_anubis/radar.png"]) {
+  --portrait-radar-art-bottom: 0.967;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_cache/radar.png"]) {
+  --portrait-radar-art-bottom: 0.842;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_dust2/radar.png"]) {
+  --portrait-radar-art-bottom: 0.983;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_inferno/radar.png"]) {
+  --portrait-radar-art-bottom: 0.933;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_mirage/radar.png"]) {
+  --portrait-radar-art-bottom: 0.854;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_nuke/radar.png"]) {
+  --portrait-radar-art-bottom: 0.975;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_overpass/radar.png"]) {
+  --portrait-radar-art-bottom: 1;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_train/radar.png"]) {
+  --portrait-radar-art-bottom: 0.904;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_vertigo/radar.png"]) {
+  --portrait-radar-art-bottom: 1;
+}
+.hud.scene-live.scene-live-portrait {
+  --portrait-caption-height: 4.5cqw;
+  --portrait-score-height: 12.3cqw;
+  --matchbar-left: 0cqw;
+  --matchbar-top: 0cqw;
+  --matchbar-width: 100%;
+  --matchbar-height: calc(
+      var(--portrait-safe-top) + var(--portrait-caption-height) +
+          var(--portrait-score-height)
+  );
+  --mvp-height: 50cqw;
+  --mvp-gap: 1cqw;
+  --utility-height: 2.5cqw;
+}
+.hud.scene-live.scene-live-portrait .scoreboard {
+  box-sizing: border-box;
+  padding: var(--portrait-safe-top) var(--portrait-safe-inline) 0;
+  background: linear-gradient(to bottom, #061641 calc(var(--portrait-safe-top) + var(--portrait-caption-height)), var(--broadcast-blue) 0);
+}
+.hud.scene-live.scene-live-portrait .caption {
+  height: var(--portrait-caption-height);
+  font-size: 3.6cqw;
+  grid-template-columns: minmax(0, 1fr) 8cqw minmax(0, 1fr);
+  gap: 1cqw;
+  padding-inline: 1cqw;
+}
+.hud.scene-live.scene-live-portrait .caption-brand {
+  width: 8cqw;
+  height: 2.5cqw;
+}
+.hud.scene-live.scene-live-portrait .score-strip {
+  height: var(--portrait-score-height);
+  grid-template-columns: minmax(0, 1fr) 9.5cqw 20cqw 9.5cqw minmax(0, 1fr);
+}
+.hud.scene-live.scene-live-portrait .team-heading {
+  grid-template-columns: 10.5cqw 1.2cqw;
+  justify-content: center;
+  gap: 1.2cqw;
+  padding: 0.2cqw 1cqw;
+}
+.hud.scene-live.scene-live-portrait .team-heading.t {
+  grid-template-columns: 1.2cqw 10.5cqw;
+}
+.hud.scene-live.scene-live-portrait .team-heading .team-logo {
+  width: 10.5cqw;
+  height: 10.5cqw;
+}
+.hud.scene-live.scene-live-portrait .team-heading:not(:has(.team-logo)) .team-name {
+  font-size: 3.8cqw;
+  text-align: center;
+}
+.hud.scene-live.scene-live-portrait .team-heading:not(:has(.team-logo)) .team-identity {
+  gap: 1.5cqw;
+}
+.hud.scene-live.scene-live-portrait .team-heading .series-wins {
+  gap: 0.35cqw;
+}
+.hud.scene-live.scene-live-portrait .series-wins i {
+  width: 1.2cqw;
+  height: 1.2cqw;
+}
+.hud.scene-live.scene-live-portrait .score {
+  font-size: 8.5cqw;
+}
+.hud.scene-live.scene-live-portrait .clock-label {
+  font-size: 3.6cqw;
+}
+.hud.scene-live.scene-live-portrait .clock strong {
+  font-size: 5.6cqw;
+}
+.hud.scene-live.scene-live-portrait .bomb-dial {
+  width: 10.5cqw;
+  height: 10.5cqw;
+}
+.hud.scene-live.scene-live-portrait .bomb-state-symbol {
+  width: 6.8cqw;
+  height: 6.8cqw;
+}
+.hud.scene-live.scene-live-portrait > .round-history {
+  top: var(--portrait-killfeed-top);
+  left: 3%;
+  width: 94%;
+  height: 3.8cqw;
+}
+.hud.scene-live.scene-live-portrait .radar-widget {
+  left: calc((100cqw - var(--portrait-radar-size)) / 2);
+  top: var(--portrait-radar-top);
+  width: var(--portrait-radar-size);
+  height: var(--portrait-radar-size);
+}
+.hud.scene-live.scene-live-portrait .live-branding {
+  left: auto;
+  top: calc(var(--portrait-game-top) + 1cqw);
+  right: 3cqw;
+  width: 50.4cqw;
+  max-width: 50.4cqw;
+  height: var(--portrait-branding-height);
+  justify-content: flex-end;
+  gap: 1cqw;
+  z-index: 20;
+}
+.hud.scene-live.scene-live-portrait .live-branding .sponsor-image,
+.hud.scene-live.scene-live-portrait .live-competition-logo {
+  max-width: 23.8cqw;
+}
+.hud.scene-live.scene-live-portrait .killfeed {
+  top: var(--portrait-killfeed-top);
+  left: auto;
+  right: 3cqw;
+  width: max-content;
+  max-width: 94cqw;
+  gap: 0.3cqw;
+  z-index: 20;
+}
+.hud.scene-live.scene-live-portrait .kill-event {
+  font-size: 3cqw;
+  min-height: 1.7em;
+  padding-block: 0.2em;
+}
+.hud.scene-live.scene-live-portrait .live-map-series {
+  left: 26cqw;
+  top: var(--portrait-series-top);
+  width: 48cqw;
+  height: var(--portrait-series-height);
+  display: grid;
+  grid-template-columns: repeat(var(--portrait-series-columns), minmax(0, 1fr));
+  grid-auto-rows: 5.6cqw;
+  gap: 0.4cqw;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 360ms ease, visibility 0s;
+}
+.hud.scene-live.scene-live-portrait .live-map-series[data-series-hidden=true] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 260ms ease, visibility 0s 320ms;
+}
+.hud.scene-live.scene-live-portrait .live-map-series[data-series-hidden=true] article {
+  transform: translateY(0.6cqw) scale(0.98);
+  transition-duration: 320ms;
+}
+.hud.scene-live.scene-live-portrait .live-map-series article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-rows: 3cqw 2.2cqw;
+  grid-template-areas: "name score" "pick pick";
+  gap: 0.1cqw 0.3cqw;
+  padding: 0.1cqw 0.3cqw;
+  font-family: "sOU BarlowCondensed", sans-serif;
+  transform: translateY(0) scale(1);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud.scene-live.scene-live-portrait .live-map-series,
+  .hud.scene-live.scene-live-portrait .live-map-series[data-series-hidden=true],
+  .hud.scene-live.scene-live-portrait .live-map-series article {
+    transition: none;
+  }
+  .hud.scene-live.scene-live-portrait .live-map-series[data-series-hidden=true] article {
+    transform: none;
+  }
+}
+.hud.scene-live.scene-live-portrait .live-map-series strong {
+  grid-area: name;
+  font-size: 3cqw;
+  line-height: 1;
+  text-align: center;
+}
+.hud.scene-live.scene-live-portrait .live-map-series .map-result,
+.hud.scene-live.scene-live-portrait .live-map-series .map-current-dot {
+  grid-area: score;
+  font-size: 3cqw;
+  line-height: 1;
+}
+.hud.scene-live.scene-live-portrait .live-map-series .map-current-dot {
+  width: 0.8cqw;
+  height: 0.8cqw;
+  justify-self: center;
+}
+.hud.scene-live.scene-live-portrait .live-map-series .map-pick {
+  grid-area: pick;
+  font-size: 2.2cqw;
+  line-height: 1;
+}
+.hud.scene-live.scene-live-portrait .roster {
+  width: calc(21% + var(--portrait-safe-inline));
+  top: calc((var(--portrait-panel-top) + 100%) / 2 + (var(--portrait-team-heading-height) + var(--portrait-team-heading-gap)) / 2);
+  bottom: auto;
+  transform: translateY(-50%);
+}
+.hud.scene-live.scene-live-portrait .roster.ct {
+  left: 0;
+}
+.hud.scene-live.scene-live-portrait .roster.t {
+  right: 0;
+}
+.hud.scene-live.scene-live-portrait .roster-heading {
+  left: var(--portrait-safe-inline);
+  right: 0;
+  top: calc(-1 * (var(--portrait-team-heading-height) + var(--portrait-team-heading-gap)));
+  height: var(--portrait-team-heading-height);
+}
+.hud.scene-live.scene-live-portrait .roster.ct .roster-heading {
+  justify-content: flex-end;
+}
+.hud.scene-live.scene-live-portrait .roster.t .roster-heading {
+  left: 0;
+  right: var(--portrait-safe-inline);
+  justify-content: flex-start;
+}
+.hud.scene-live.scene-live-portrait .roster-heading .roster-team-name {
+  padding: 0.1cqw 0.8cqw;
+  font-size: 3.6cqw;
+}
+.hud.scene-live.scene-live-portrait .roster .live-player {
+  --card-name-size: 4.1cqw;
+  grid-template-columns: calc(2.4cqw + var(--portrait-safe-inline)) minmax(0, 1fr);
+  grid-template-rows: 4.5cqw 6.1cqw;
+  grid-template-areas: "slot identity" "slot loadout";
+  height: 10.6cqw;
+  background: color-mix(in srgb, var(--card-empty) 25%, transparent);
+}
+.hud.scene-live.scene-live-portrait .roster .live-player:not(.is-dead)::before {
+  background: color-mix(in srgb, var(--card-fill) 35%, transparent);
+}
+.hud.scene-live.scene-live-portrait .roster .live-player + .live-player {
+  margin-top: var(--portrait-player-gap);
+}
+.hud.scene-live.scene-live-portrait .roster.t .live-player {
+  grid-template-columns: minmax(0, 1fr) calc(2.4cqw + var(--portrait-safe-inline));
+  grid-template-areas: "identity slot" "loadout slot";
+}
+.hud.scene-live.scene-live-portrait .roster .live-player.is-observed {
+  background: color-mix(in srgb, var(--card-empty) 25%, transparent);
+  outline-width: 0.18cqw;
+  box-shadow: 0 0.27cqw 0.8cqw rgba(0, 0, 0, 0.6), 0 0 0.4cqw rgba(255, 255, 255, 0.4);
+}
+.hud.scene-live.scene-live-portrait .roster .live-player.is-dead {
+  width: calc(20cqw + var(--portrait-safe-inline));
+  grid-template-columns: calc(2.4cqw + var(--portrait-safe-inline)) minmax(0, 1fr) 5cqw;
+  grid-template-areas: "slot identity death" "slot identity death";
+  background: color-mix(in srgb, rgba(69, 69, 69, 0.7215686275) 50%, transparent);
+}
+.hud.scene-live.scene-live-portrait .roster.t .live-player.is-dead {
+  grid-template-columns: 5cqw minmax(0, 1fr) calc(2.4cqw + var(--portrait-safe-inline));
+  grid-template-areas: "death identity slot" "death identity slot";
+}
+.hud.scene-live.scene-live-portrait .roster .card-slot {
+  padding-inline-start: var(--portrait-safe-inline);
+  grid-template-rows: 4.5cqw 6.1cqw;
+  align-content: stretch;
+}
+.hud.scene-live.scene-live-portrait .roster.t .card-slot {
+  padding-inline: 0 var(--portrait-safe-inline);
+}
+.hud.scene-live.scene-live-portrait .card-slot-equipment {
+  display: grid;
+  grid-row: 2;
+  grid-template-rows: repeat(2, 2.4cqw);
+  align-content: center;
+  justify-items: center;
+  align-self: stretch;
+  width: 100%;
+  gap: 0.3cqw;
+}
+.hud.scene-live.scene-live-portrait .card-slot-equipment > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hud.scene-live.scene-live-portrait .roster .card-slot-equipment .hud-ui-icon {
+  --icon-height: 2.4cqw;
+  color: inherit;
+}
+.hud.scene-live.scene-live-portrait .roster .card-identity {
+  grid-template-rows: 1fr;
+  padding-inline: 0.8cqw;
+}
+.hud.scene-live.scene-live-portrait .roster.t .card-identity {
+  padding-inline: 0.8cqw;
+}
+.hud.scene-live.scene-live-portrait .roster .live-player.is-dead .card-identity {
+  padding-inline: 0.5cqw;
+}
+.hud.scene-live.scene-live-portrait .roster .card-stats,
+.hud.scene-live.scene-live-portrait .roster .card-money,
+.hud.scene-live.scene-live-portrait .roster .card-portrait,
+.hud.scene-live.scene-live-portrait .roster .card-equipment {
+  display: none;
+}
+.hud.scene-live.scene-live-portrait .roster .card-loadout,
+.hud.scene-live.scene-live-portrait .roster.t .card-loadout {
+  padding: 0.35cqw 0.5cqw;
+  grid-template-rows: minmax(0, 1fr);
+}
+.hud.scene-live.scene-live-portrait .roster .card-armament {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 0.2cqw;
+}
+.hud.scene-live.scene-live-portrait .roster.t .card-armament {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+.hud.scene-live.scene-live-portrait .roster .card-health {
+  min-inline-size: 0;
+  font-size: 5.2cqw;
+}
+.hud.scene-live.scene-live-portrait .roster .card-armament .weapon-cell {
+  height: 4cqw;
+  align-items: center;
+}
+.hud.scene-live.scene-live-portrait .roster .card-armament .roster-weapon {
+  --icon-height: 4cqw;
+  --icon-max-width: 100%;
+}
+.hud.scene-live.scene-live-portrait .roster .card-death .hud-ui-icon {
+  --icon-height: 7cqw;
+}
+.hud.scene-live.scene-live-portrait .round-kill-indicator .hud-ui-icon {
+  --icon-height: 2cqw;
+}
+.hud.scene-live.scene-live-portrait .observed {
+  left: 18cqw;
+  width: 64cqw;
+  height: var(--portrait-observer-height);
+  top: calc(var(--portrait-game-top) + var(--portrait-game-height) - var(--portrait-safe-inline) - var(--portrait-observer-height));
+  bottom: auto;
+  box-sizing: border-box;
+  padding: 0;
+  background: var(--card-fill, var(--broadcast-blue));
+  display: grid;
+  grid-template-columns: var(--portrait-observer-height) minmax(0, 1fr);
+}
+.hud.scene-live.scene-live-portrait .observed-hero {
+  height: var(--portrait-observer-height);
+}
+.hud.scene-live.scene-live-portrait .observed-summary {
+  grid-template-columns: 5cqw minmax(0, 1fr) max-content;
+  grid-template-rows: 6cqw 4cqw;
+  grid-template-areas: "team name vitals" ". loadout loadout";
+  column-gap: 1cqw;
+  row-gap: 0.2cqw;
+  min-height: var(--portrait-observer-height);
+  padding: 0.4cqw 0.8cqw;
+}
+.hud.scene-live.scene-live-portrait .observed-health-track {
+  height: 0.26cqw;
+}
+.hud.scene-live.scene-live-portrait .observed-team {
+  width: 5cqw;
+  height: 5cqw;
+}
+.hud.scene-live.scene-live-portrait .observed .observer-slot {
+  width: 5cqw;
+  height: 5.6cqw;
+  font-size: 3.8cqw;
+}
+.hud.scene-live.scene-live-portrait .observed .player-name {
+  font-size: 4.8cqw;
+}
+.hud.scene-live.scene-live-portrait .observed-stats {
+  display: none;
+}
+.hud.scene-live.scene-live-portrait .observed-loadout {
+  width: 100%;
+  justify-content: flex-end;
+  gap: 1cqw;
+}
+.hud.scene-live.scene-live-portrait .observed-loadout > .weapon-cell {
+  flex-basis: 12cqw;
+  width: 12cqw;
+  max-width: 12cqw;
+  height: 4.8cqw;
+}
+.hud.scene-live.scene-live-portrait .observed-weapon {
+  --icon-height: 4.8cqw;
+  --icon-max-width: 12cqw;
+}
+.hud.scene-live.scene-live-portrait .observed .ammo {
+  font-size: 4cqw;
+  gap: 1.2cqw;
+}
+.hud.scene-live.scene-live-portrait .observed .ammo-symbol,
+.hud.scene-live.scene-live-portrait .observed-armor .hud-ui-icon {
+  --icon-height: 3.5cqw;
+}
+.hud.scene-live.scene-live-portrait .observed-health {
+  font-size: 6cqw;
+}
+.hud.scene-live.scene-live-portrait .round-mvp {
+  left: var(--portrait-safe-inline);
+  width: calc(100% - 2 * var(--portrait-safe-inline));
+  top: calc(var(--portrait-game-top) + var(--portrait-game-height) / 2 - var(--mvp-height) * var(--mvp-progress, 1) / 2);
+  bottom: auto;
+  grid-template-columns: 36cqw minmax(0, 1fr);
+  gap: 3cqw;
+  padding-inline: var(--portrait-safe-inline);
+  background: color-mix(in srgb, var(--broadcast-blue) 80%, transparent);
+}
+.hud.scene-live.scene-live-portrait .mvp-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.8cqw;
+}
+.hud.scene-live.scene-live-portrait .mvp-round {
+  font-size: 4.8cqw;
+  line-height: 1.15;
+}
+.hud.scene-live.scene-live-portrait .mvp-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 8cqw;
+  line-height: 1.15;
+}
+.hud.scene-live.scene-live-portrait .mvp-stats {
+  font-size: 4cqw;
+  line-height: 1.15;
+}
+.hud.scene-live.scene-live-portrait .mvp-stats b {
+  font-size: 5.2cqw;
+}
+.hud.scene-live.scene-live-portrait .replay-label {
+  top: calc(var(--portrait-game-top) + 1cqw);
+  left: 3cqw;
+  max-width: 24cqw;
+}
+.hud.scene-live.scene-live-portrait .lower-third {
+  left: 4cqw;
+  width: 92cqw;
+  bottom: 85cqw;
+}
+.hud.scene-live.scene-live-portrait .ticker {
+  left: 3cqw;
+  width: 94cqw;
+}
+.hud.scene-live.scene-live-portrait:has(> .round-history) .killfeed, .hud.scene-live.scene-live-portrait:has(> .round-mvp) > .round-history {
+  display: none;
+}
+.hud.scene-live.scene-live-portrait .kill-event:nth-last-child(n+3) {
+  display: none;
+}
+.hud.scene-live.scene-live-portrait .round-kill-indicator {
+  gap: 0.15cqw;
+}
+.hud.scene-live.scene-live-portrait .observed .portrait {
+  --avatar-fit: cover;
+  object-fit: cover;
 }

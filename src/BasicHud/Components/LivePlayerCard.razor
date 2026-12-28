@@ -1,5 +1,19 @@
 <article class="live-player @PlayerPresentation.SideClass(Player.Side) @(Dead ? "is-dead" : "") @(Observed ? "is-observed" : "")" style="@($"--player-health:{Math.Clamp(Player.Health ?? 0, 0, 100).ToString(System.Globalization.CultureInfo.InvariantCulture)}%")">
-    <span class="observer-slot card-slot" aria-label="@($"Observer slot {Player.ObserverSlot}")">@if (!Dead) { @(Player.ObserverSlot is >= 0 and <= 9 ? Player.ObserverSlot.ToString() : "—") }</span>
+    <span class="observer-slot card-slot" aria-label="@($"Observer slot {Player.ObserverSlot}")">
+        @if (!Dead)
+        {
+            <span class="card-slot-number">@(Player.ObserverSlot is >= 0 and <= 9 ? Player.ObserverSlot.ToString() : "—")</span>
+            <span class="card-slot-equipment">
+                <span>
+                    @if (EquipmentPresentation.HasBomb(Player, Context.Game)) { <HudUiIcon Name="bomb" Label="Bomb carrier" /> }
+                    else if (Player.DefuseKit == true) { <HudUiIcon Name="kit" Label="Defuse kit" /> }
+                </span>
+                <span>
+                    @if (Player.Armor is > 0) { <HudUiIcon Name="@(Player.Helmet == true ? "helmet" : "armor")" Label="@(Player.Helmet == true ? "Armor and helmet" : "Armor")" /> }
+                </span>
+            </span>
+        }
+    </span>
     <div class="card-identity">
         <strong class="player-name" title="@Context.Name(Player)">@Context.Name(Player)</strong>
         <span class="card-stats" aria-label="@($"Kills / deaths / assists: {PlayerPresentation.Kda(Player)}")" title="@($"Kills / deaths / assists: {PlayerPresentation.Kda(Player)}")">

@@ -7,8 +7,8 @@
     var scene = SceneSelection.Resolve(Navigation.ToBaseRelativePath(Navigation.Uri), Options.Scene);
 }
 <main class="viewport">
-    <div class="hud scene-@scene @(Options.HorizontalPlayercards ? "rosters-horizontal" : "") @(LowerThirdVisible ? "has-lower-third" : "")" aria-label="sOU Default HUD">
-        @if (scene == "live")
+    <div class="hud scene-@scene @(scene == "live-portrait" ? "scene-live" : "") @(Options.HorizontalPlayercards && scene != "live-portrait" ? "rosters-horizontal" : "") @(LowerThirdVisible ? "has-lower-third" : "")" aria-label="sOU Default HUD">
+        @if (SceneSelection.IsLive(scene))
         {
             <TimedContext Context="context"><ChildContent Context="timed">
                 <Scoreboard View="@HudView.From(timed.Snapshot)" Caption="@Options.Caption" Context="timed" ShowSeries="Options.ShowSeries" />
@@ -16,7 +16,7 @@
             <RoundMvp Context="context" />
             @if (Options.ShowRoundHistory) { <RoundHistory Context="context" /> }
             @if (Options.ShowRadar) { <TimedContext Context="context" Milliseconds="100"><ChildContent Context="timed"><Radar View="@RadarView(timed)" OverviewFailed="OverviewFailed" /></ChildContent></TimedContext> }
-            @if (Options.ShowSeries) { <LiveMapSeries Context="context" /> }
+            @if (Options.ShowSeries) { <LiveMapSeries Context="context" HideDuringLiveRound="@(scene == "live-portrait")" /> }
             @if (Options.ShowKillfeed) { <TimedContext Context="context" Milliseconds="250"><ChildContent Context="timed"><Killfeed Entries="@(killfeedProjection.Project(timed.Snapshot, timed.Now))" Context="timed" /></ChildContent></TimedContext> }
             @if (Options.ShowRosters) { <Roster Side="View.Ct" Context="context" /><Roster Side="View.T" Context="context" /> }
             @if (Options.ShowObservedPlayer && context.Game?.ObservedPlayer is { } observed) { <ObservedPlayer Player="observed" Context="context" /> }

@@ -149,7 +149,7 @@ try{
     }
     saved=await capture();await command({kind:'options',options:{...many,players:{}}});await waitPool(0);await assertGone(saved);assert(await page.locator('.observed .portrait img').isVisible());
     await command({kind:'options',options});await waitPool(3);
-    for(const view of manifest.subviews.filter(v=>!v.route.startsWith('views/roster-'))){
+    for(const view of manifest.subviews.filter(v=>!v.route.startsWith('views/roster-')&&v.route!=='views/live-portrait')){
         console.log('CHECK cold outside live:',view.route);saved=await capture();await page.goto(url+view.route);await page.locator('.broadcast-scene').waitFor();assert.equal(await page.locator('iframe').count(),0);await assertGone(saved);await page.goto(url);await waitPool(3);
     }
     saved=await capture();await command({kind:'step'});await waitPool(0);await assertGone(saved);

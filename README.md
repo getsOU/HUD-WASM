@@ -29,7 +29,7 @@ The screenshot shows the actual packaged renderer with synthetic HUD data in an 
 
 The installed HUD is named **sOU Default HUD**; its stable package ID remains `sou-basic-wasm`.
 
-1. Download `sou-basic-wasm-0.5.1.souhud` and its SHA-256 file from [Releases](https://github.com/getsOU/HUD-WASM/releases).
+1. Download `sou-basic-wasm-0.5.2.souhud` and its SHA-256 file from [Releases](https://github.com/getsOU/HUD-WASM/releases).
 2. In the [sOU desktop app](https://www.getsou.app/get-sou), choose **HUDs → Paket importieren**, select the package and install it.
 3. Select the HUD and **Ansicht**, then copy the address for an OBS Browser Source or open the CS2 output. Use **1920 × 1080** and a transparent browser background. Use sOU's actual address rather than guessing the local port.
 4. Open its **Panel** and save/apply any captions, scene choices, references or images. All Hide checkboxes are unchecked by default: components stay enabled unless explicitly hidden.
@@ -47,7 +47,9 @@ Live playercards show positive SDK-provided round kills as a vertical icon stack
 
 The round MVP card sits below the matchbar at the same width, with the same proportional gap as the vertical player cards (12 px at 1920 px HUD width). Both areas have no outside border and use the same neutral HUD-blue background. There is no separate round-winner banner. The card appears only after an unambiguous MVP-counter increase has been observed and displays the completed round's kills and damage. Bundled Motion reveals it over 420 ms, with slightly staggered portrait/text movement and matching round-history motion. After eight seconds, including during pauses and after match end, it starts a 260 ms exit; the next freeze triggers that exit earlier. Repeated updates do not extend the display or reopen it during freeze. Reduced-motion preferences skip the movement. Live play, lost data continuity or changed session/map/match clear it immediately. Initial/stale/disconnected data and ambiguous counter jumps do not create an award; unavailable round statistics remain `—`.
 
-Version **0.5.1** uses protocol v3. Select the new version and reopen your outputs after installing. The main scene and fifteen subviews include **Roster left** and **Roster right**.
+Version **0.5.2** uses protocol v3. Select the new version and reopen your outputs after installing. The main scene and sixteen subviews include **Roster left** and **Roster right**.
+
+The additional **Live Hochkant** view uses a dedicated **1080 × 1920** composition around a transparent **1080 × 930** game window at **X 0 / Y 205**. The killfeed overlays the upper right of the game; a large MVP banner overlays its center when awarded. A compact observer floats centered over the lower game area. The lower HUD starts directly beneath the game, with complete player-card blocks vertically centered on the left/right around a central radar. Translucent card backgrounds keep the map visible underneath. The map series sits above the radar and animates out during live rounds while keeping its space reserved; competition and rotating sponsor logos overlay the upper-right game area above the killfeed. Its fixed subview runs alongside the normal live output; see [OBS setup](docs/views.md#live-hochkant).
 
 The current source declares matching CT blue (`#B6DEF5`) and T gold (`#EEE1A0`) in `hud.json` under `outlineColors`. With a supporting sOU/HLAE host, opening the HUD through **Über CS2 anzeigen** selects these colors for X-Ray/outlines, utility trails and derived smoke coloring. Browser/OBS output alone does not select the in-game palette. Trails and smoke created after the palette is applied use the colors; existing effects may retain their previous appearance. See the [sOU HLAE color documentation](https://www.getsou.app/docs/cs2-hlae#hud-farben).
 
@@ -88,8 +90,8 @@ pwsh ./scripts/Build.ps1
 The script restores pinned Sass dependencies, checks the compiled stylesheet against its SCSS sources, performs locked NuGet restore, restores the project-local public `SOU.Hud.Tool`, verifies formatting, runs focused model/lifecycle/metadata/region-selection tests and actual Razor image-error event checks, publishes Release WASM, packs and validates the HUD and writes a checksum:
 
 ```text
-artifacts/sou-basic-wasm-0.5.1.souhud
-artifacts/sou-basic-wasm-0.5.1.souhud.sha256
+artifacts/sou-basic-wasm-0.5.2.souhud
+artifacts/sou-basic-wasm-0.5.2.souhud.sha256
 ```
 
 Existing output directories/packages are never overwritten. Repeat in a fresh directory:
@@ -201,7 +203,7 @@ Build jobs have read-only repository access. Only the release job can create rel
 
 ## Radar movement and pick ownership (0.4.2)
 
-Radar motion follows NYXIA: short 50 ms linear transitions, stable player identity and immediate resets across source/session/map/round/floor changes. A fresh HLAE frame supplies all player positions; missing pawns are omitted rather than mixed with older GSI. At 750 ms the whole frame expires and existing GSI positions may be used. The HUD clock advances every 50 ms; WASM also updates it when receiving a snapshot. No positions are extrapolated.
+Radar player motion uses fractional `translate3d()` positions and source-cadence interpolation on animation frames, capped at 33.3 ms without prediction or a packet buffer. Source/session/map/round/floor changes, teleports and demo seeks cut the old trajectory; the frame loop stops at rest. Original projectile animation and radar effects remain. See [radar motion and validation](docs/radar-motion.md). A fresh HLAE frame supplies all player positions; missing pawns are omitted rather than mixed with older GSI. At 750 ms the whole frame expires and existing GSI positions may be used. The HUD clock advances every 50 ms; WASM also updates it when receiving a snapshot. No positions are extrapolated.
 
 Live and full map series display the explicit pick team from the corresponding veto identity, or DECIDER. Pick ownership stays with TeamId through CT/T changes; absent, foreign or conflicting assignments remain unresolved. See CHANGELOG.md for earlier corrections.
 

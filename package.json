@@ -19,7 +19,9 @@
     "test:camera-rosters": "node tests/browser/camera-rosters.mjs",
     "test:visibility": "node tests/browser/visibility.mjs",
     "test:fonts": "node tests/browser/fonts.mjs",
-    "test:matchbar-killfeed": "node tests/browser/matchbar-killfeed.mjs"
+    "test:matchbar-killfeed": "node tests/browser/matchbar-killfeed.mjs",
+    "test:portrait": "node tests/browser/portrait.mjs",
+    "test:radar-motion": "node tests/browser/radar-motion.mjs"
   },
   "devDependencies": {
     "playwright": "1.64.1",

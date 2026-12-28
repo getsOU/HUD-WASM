@@ -1,8 +1,8 @@
 @inject NavigationManager Navigation
 <SelectedHudRegion Area="HudArea.Shell" Resources="Resources" LowerThirdVisible="LowerThirdVisible"><ChildContent Context="shell">
     @{ var options = shell.Options; var scene = SceneSelection.Resolve(Navigation.ToBaseRelativePath(Navigation.Uri), options.Scene); }
-    <main class="viewport"><div class="hud scene-@scene @(options.HorizontalPlayercards ? "rosters-horizontal" : "") @(LowerThirdVisible ? "has-lower-third" : "")" aria-label="sOU Default HUD">
-    @if (scene == "live")
+    <main class="viewport"><div class="hud scene-@scene @(scene == "live-portrait" ? "scene-live" : "") @(options.HorizontalPlayercards && scene != "live-portrait" ? "rosters-horizontal" : "") @(LowerThirdVisible ? "has-lower-third" : "")" aria-label="sOU Default HUD">
+    @if (SceneSelection.IsLive(scene))
     {
         <SelectedHudRegion Area="HudArea.Scoreboard" Resources="Resources"><ChildContent Context="state">
             <TimedContext Context="state.Context"><ChildContent Context="timed">
@@ -12,7 +12,7 @@
         <SelectedHudRegion Area="HudArea.Mvp" Resources="Resources"><ChildContent Context="state"><RoundMvp Context="state.Context" /></ChildContent></SelectedHudRegion>
         @if (options.ShowRoundHistory) { <SelectedHudRegion Area="HudArea.History" Resources="Resources"><ChildContent Context="state"><RoundHistory Context="state.Context" /></ChildContent></SelectedHudRegion> }
         @if (options.ShowRadar) { <SelectedHudRegion Area="HudArea.Radar" Resources="Resources"><ChildContent Context="state"><V3Radar Context="state.Context" /></ChildContent></SelectedHudRegion> }
-        @if (options.ShowSeries) { <SelectedHudRegion Area="HudArea.Series" Resources="Resources"><ChildContent Context="state"><LiveMapSeries Context="state.Context" /></ChildContent></SelectedHudRegion> }
+        @if (options.ShowSeries) { <SelectedHudRegion Area="HudArea.Series" Resources="Resources"><ChildContent Context="state"><LiveMapSeries Context="state.Context" HideDuringLiveRound="@(scene == "live-portrait")" /></ChildContent></SelectedHudRegion> }
         @if (options.ShowKillfeed) { <SelectedHudRegion Area="HudArea.Killfeed" Resources="Resources"><ChildContent Context="state"><V3Killfeed Context="state.Context" /></ChildContent></SelectedHudRegion> }
         @if (options.ShowRosters) { <V3Roster Side="TeamSide.CounterTerrorists" Resources="Resources" /><V3Roster Side="TeamSide.Terrorists" Resources="Resources" /> }
         @if (options.ShowObservedPlayer) { <SelectedHudRegion Area="HudArea.Observed" Resources="Resources"><ChildContent Context="state">

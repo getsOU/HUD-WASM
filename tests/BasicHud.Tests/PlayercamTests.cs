@@ -95,6 +95,10 @@ internal static class PlayercamTests
         check(CameraRoster.PoolEnabled(noObserver, "live") && noObserver.PlayerCameras().SequenceEqual(two.PlayerCameras())
             && CameraRoster.VisibleCameras(noObserver, "live").Count == 0,
             "timeline reset and a missing observed player retain authorized warm cameras without displaying another player's feed");
+        check(CameraRoster.PoolEnabled(two, "live-portrait") == CameraRoster.PoolEnabled(two, "live")
+            && CameraRoster.VisibleCameras(two, "live-portrait").SetEquals(CameraRoster.VisibleCameras(two, "live"))
+            && CameraRoster.VisibleCameras(noObserver, "live-portrait").Count == 0,
+            "portrait output retains the normal live camera authorization and observed-player selection");
         check(!CameraRoster.PoolEnabled(noObserver with { Panel = new(1, new() { ["display"] = new() { ["hideObservedPlayer"] = JsonSerializer.SerializeToElement(true) } }) }, "live")
             && (noObserver with { SessionReady = false }).PlayerCameras().Count == 0,
             "missing observer does not bypass explicit camera suppression or active-session authorization");

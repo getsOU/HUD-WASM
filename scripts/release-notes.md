@@ -1,9 +1,11 @@
-# 0.5.1
+# 0.5.2
 
-- Fix the live matchbar when either team logo is missing or fails to load. Keep names on at most two lines beside centered series markers, with mirrored right-side placement and unchanged score/timer columns.
-- Enlarge live killfeed text, weapon icons, modifiers and row height by approximately 46%, and increase spacing between events.
-- Bundle static OFL-licensed Barlow, Barlow Condensed, Anton and Arimo fonts for consistent HUD typography without installed fonts or remote font services.
-- Use the same white sOU wordmark in every subview header while preserving custom broadcast-logo overrides.
-- Default Team Economy to combined money and equipment value, retain explicit metric choices and show player counters only when sample counts or known-value coverage differ.
-- Preserve known kit information from the observed defuser when roster data is unknown, and refresh late kit updates during countdown-based defuses.
-- Keep the published sOU SDK 0.3.0 build, synchronized clock, authorized player cameras and roster views. Verify SDK tool/runtime/manifest consistency and packaged browser layouts.
+- Add Live Hochkant at views/live-portrait for 1080x1920 output, with a transparent 1080x930 game window at X 0 / Y 205. Run it alongside the normal 16:9 output using the same SDK data and panel controls.
+- Keep the portrait matchbar readable on phones, float a centered observer over the lower game area, and center a large translucent MVP banner over the game. Preserve authorized player cameras and the existing MVP expiry.
+- Extend portrait player cards to the canvas edges with internal safety padding, clear row spacing and inward-facing team headings. Retain the original two-row content, use translucent backgrounds around a large central radar, and stack kit/bomb and armor/helmet icons beneath observer digits.
+- Place competition and rotating sponsor logos above the portrait killfeed inside the game window. Increase their default dimensions by 40%, retain rotation and sizing controls, and move the feed up when branding is absent.
+- Show the portrait map series above the radar with scores, picks and current-map highlighting. Animate it out during live rounds while keeping its space reserved; restore it in freeze, pauses and round breaks. Support up to nine maps without hiding cells.
+- Smooth radar player movement with fractional translate3d positions and adaptive animation-frame interpolation capped at 33.3 ms, without prediction or an extra packet buffer. Render the original Arimo Bold numeral contours as local SVG paths to eliminate font-hinting steps.
+- Preserve radar rotation, altitude scaling, colors and effects. Cut old trajectories on teleports, respawns, floor changes and demo seeks; handle resized, scaled, hidden and resumed outputs, respect reduced motion and stop idle animation work.
+- Refresh the waiting display when game data disappears while prepared match metadata remains available.
+- Add regression coverage for actual painted glyphs, HiDPI motion, source/display-rate combinations, portrait layouts, camera alignment, missing data and interrupted animations. Verify Chromium, Edge and Firefox behavior and retain the official release workflow gates.

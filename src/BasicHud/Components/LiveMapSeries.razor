@@ -1,6 +1,6 @@
 @if (Context.Match is { Maps.Count: > 0 } match)
 {
-    <section class="live-map-series" aria-label="@($"Best of {match.BestOf} map series; scores are {match.TeamA.Name} then {match.TeamB.Name}")">
+    <section class="live-map-series" data-series-hidden="@(Hidden ? "true" : "false")" aria-hidden="@(Hidden ? "true" : null)" aria-label="@($"Best of {match.BestOf} map series; scores are {match.TeamA.Name} then {match.TeamB.Name}")">
         @foreach (var map in match.Maps.OrderBy(map => map.Number).Take(9))
         {
             var current = MatchPresentation.IsCurrentMap(Context.Game, map);
@@ -14,4 +14,8 @@
         }
     </section>
 }
-@code { [Parameter] public BroadcastContext Context { get; set; } = BroadcastContext.Empty; }
+@code {
+    [Parameter] public BroadcastContext Context { get; set; } = BroadcastContext.Empty;
+    [Parameter] public bool HideDuringLiveRound { get; set; }
+    private bool Hidden => HideDuringLiveRound && MatchPresentation.IsLiveRound(Context.Game);
+}

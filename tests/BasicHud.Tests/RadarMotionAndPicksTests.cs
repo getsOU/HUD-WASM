@@ -18,6 +18,53 @@ static class RadarMotionAndPicksTests
         var moving = game with { Radar = radar with { Sequence = 2, GameTimeSeconds = 10.05, Players = [new("one", 1, new(100, 0, 0), new(1, 0, 0), 100)] }, Players = [missing, player] };
         var next = projection.Project(Context(moving, now.AddMilliseconds(50)));
         check(next.Markers.Single().MotionKey == first.Markers.Single().MotionKey, "ordinary radar movement and roster reordering preserve marker identity for linear interpolation");
+        check(next.SampleKey != first.SampleKey && projection.Project(Context(moving, now.AddMilliseconds(75))).SampleKey == next.SampleKey,
+            "radar sample identity follows actual source frames rather than presentation clock ticks");
+        var teleport = moving with { Radar = moving.Radar! with { Sequence = 3, GameTimeSeconds = 10.1, ReceivedAt = now.AddMilliseconds(100), Players = [new("one", 1, new(600, 0, 0), new(1, 0, 0), 100)] } };
+        var teleported = projection.Project(Context(teleport, now.AddMilliseconds(100)));
+        var afterTeleport = teleport with { Radar = teleport.Radar! with { Sequence = 4, GameTimeSeconds = 10.15, ReceivedAt = now.AddMilliseconds(150), Players = [new("one", 1, new(610, 0, 0), new(1, 0, 0), 100)] } };
+        var continued = projection.Project(Context(afterTeleport, now.AddMilliseconds(150)));
+        check(teleported.Markers.Single().MotionKey != next.Markers.Single().MotionKey && continued.Markers.Single().MotionKey == teleported.Markers.Single().MotionKey,
+            "teleports replace only the discontinuous trajectory, then resume stable marker identity");
+        var seek = afterTeleport with { Radar = afterTeleport.Radar! with { Sequence = 5, GameTimeSeconds = 30, ReceivedAt = now.AddMilliseconds(200) } };
+        var sought = projection.Project(Context(seek, now.AddMilliseconds(200)));
+        check(sought.Markers.Single().MotionKey != continued.Markers.Single().MotionKey,
+            "a forward demo seek cuts interpolation even when connection, epoch and sequence remain ordered");
+        var freeze = seek with { RoundPhase = RoundPhase.FreezeTime, Radar = seek.Radar! with { Sequence = 6, ReceivedAt = now.AddMilliseconds(250) } };
+        var frozen = projection.Project(Context(freeze, now.AddMilliseconds(250)));
+        check(frozen.Markers.Single().MotionKey != sought.Markers.Single().MotionKey, "freeze creates a fresh trajectory without moving through old round coordinates");
+        var normalGapProjection = new RadarProjection();
+        var beforeGap = normalGapProjection.Project(Context(game, now));
+        var afterGap = game with { Radar = radar with { Sequence = 2, GameTimeSeconds = 12, ReceivedAt = now.AddSeconds(2) } };
+        check(normalGapProjection.Project(Context(afterGap, now.AddSeconds(2))).Markers.Single().MotionKey == beforeGap.Markers.Single().MotionKey,
+            "equal source/receipt clock gaps are not misclassified as demo seeks");
+        var deathmatchProjection = new RadarProjection();
+        var deathmatch = game with { Mode = GameMode.Deathmatch };
+        _ = deathmatchProjection.Project(Context(deathmatch, now));
+        var killed = deathmatch with { Radar = radar with { Sequence = 2, GameTimeSeconds = 10.05, Players = [radar.Players[0] with { Health = 0 }] } };
+        var death = deathmatchProjection.Project(Context(killed, now.AddMilliseconds(50)));
+        var respawned = deathmatchProjection.Project(Context(deathmatch with { Radar = radar with { Sequence = 3, GameTimeSeconds = 10.1 } }, now.AddMilliseconds(100)));
+        check(death.Markers.Single().Dead && !respawned.Markers.Single().Dead && death.Markers.Single().MotionKey != respawned.Markers.Single().MotionKey,
+            "deathmatch respawn starts a new live trajectory instead of moving a cached death marker");
+        var floors = BoltRadarCatalog.Bind(new()
+        {
+            SchemaVersion = 1,
+            Maps = [new()
+        {
+            Map = "de_test", Name = "Split map", Image = "assets/boltobserv/maps/de_test/radar.png",
+            Buyzones = "assets/boltobserv/maps/de_test/buyzones.png", Logos = "assets/boltobserv/maps/de_test/logos.png",
+            Metadata = new() { Resolution = 4, Version = new() { Format = 4 }, Offset = new() { X = 1000, Y = 1000 },
+                Splits = [new() { Bounds = new() { Bottom = 0, Top = 1000 }, Offset = new() { X = 40, Y = 0 } }] }
+        }]
+        });
+        var floorProjection = new RadarProjection();
+        var lower = game with { Radar = radar with { Players = [radar.Players[0] with { Position = new(0, 0, -10) }] } };
+        var upper = game with { Radar = radar with { Sequence = 2, GameTimeSeconds = 10.05, Players = [radar.Players[0] with { Position = new(0, 0, 10) }] } };
+        BroadcastContext FloorContext(GameState state, DateTimeOffset time) => Context(state, time) with { BoltRadarCatalog = floors, ResolveAsset = path => path };
+        var lowerMarker = floorProjection.Project(FloorContext(lower, now)).Markers.Single();
+        var upperMarker = floorProjection.Project(FloorContext(upper, now.AddMilliseconds(50))).Markers.Single();
+        check(upperMarker.MotionKey != lowerMarker.MotionKey && Math.Abs(upperMarker.X - lowerMarker.X - 40) < .001,
+            "an original composite-map floor transition cuts movement across split offsets even for a small world-space step");
         var stale = projection.Project(Context(moving, now.AddMilliseconds(751)));
         check(stale.Markers.Count == 2 && stale.Markers[0].MotionKey != next.Markers[0].MotionKey, "expired HLAE falls back as a whole frame and resets movement across source boundaries");
         var map = new ManagedMatchMap("map", "Mirage", "de_mirage", 1);

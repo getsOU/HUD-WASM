@@ -19,6 +19,17 @@ public static class MatchPresentation
         return ($"PICK · {(string.IsNullOrWhiteSpace(team.ShortName) ? team.Name : team.ShortName)}", $"Picked by {team.Name}");
     }
 
+    public static bool IsLiveRound(GameState? game)
+    {
+        if (game is null || game.Phase is MatchPhase.Warmup or MatchPhase.Intermission or MatchPhase.GameOver ||
+            game.RoundPhase is RoundPhase.FreezeTime or RoundPhase.Over ||
+            game.Countdown?.Phase is CountdownPhase.Warmup or CountdownPhase.FreezeTime or CountdownPhase.Over or CountdownPhase.GameOver or
+                CountdownPhase.Paused or CountdownPhase.TimeoutCounterTerrorists or CountdownPhase.TimeoutTerrorists) return false;
+        return game.RoundPhase == RoundPhase.Live || game.Countdown?.Phase is CountdownPhase.Live or CountdownPhase.Bomb or CountdownPhase.Defuse ||
+            game.Bomb?.State is BombStatus.Planting or BombStatus.Planted or BombStatus.Defusing ||
+            game.RoundBomb is BombStatus.Planting or BombStatus.Planted or BombStatus.Defusing;
+    }
+
     public static bool ShowHistory(GameState? game)
     {
         if (game is null || game.RoundPhase == RoundPhase.Over ||

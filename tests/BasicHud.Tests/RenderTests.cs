@@ -183,6 +183,16 @@ static class RenderTests
             check(overviewHandler != 0, "actual product Radar registers a native SVG image onerror callback");
             await renderer.DispatchEventAsync(overviewHandler, null, EventArgs.Empty);
             check(failedOverview == overview, "dispatching the SVG image error invokes OverviewFailed with the actual image identity");
+            await renderer.Render(radar, new()
+            {
+                [nameof(Radar.View)] = new RadarView("Player positions", overview,
+                [new("one", "3", 33.12345, 49.98765, 12, TeamSide.CounterTerrorists, false, "player")])
+                { SampleKey = "source:42" }
+            });
+            check(renderer.HasAttribute(radar, "data-radar-x", "33.123") && renderer.HasAttribute(radar, "data-radar-y", "49.988")
+                && renderer.HasAttribute(radar, "data-radar-sample", "source:42")
+                && renderer.HasDescendantAttribute(radar, "href", "assets/radar-digits.svg#digit-3"),
+                "actual radar publishes precise motion targets and the existing Arimo numeral outline without owning animation styles");
             await renderer.Render(radar, new() { [nameof(Radar.View)] = new RadarView("Relative positions", null, [new("one", "1", 50, 50, 0, TeamSide.CounterTerrorists, false, "player")]) });
             check(!renderer.HasElement(radar, "svg") && renderer.HasMarkup(radar, "Radar unavailable"), "an unavailable map renders one compact exceptional indicator and no substitute grid or relative markers");
 
