@@ -19,7 +19,7 @@ The current source imports 81 weapon, grenade, status and killfeed SVGs from [Jo
 
 Unavailable player portraits now use local CS2 agent placeholders: a distinct agent for every observer digit 0–9 on each side, with CT-only and T-only selections. Supplied portraits take priority, including newly arriving images; failed portraits also fall back. Side changes update the agent. Unknown sides or missing/invalid observer slots keep the existing final fallback. These are decorative placeholders, not claims about equipped agents. See [image sources and rights](LICENSES/AGENT-PORTRAITS.md). In Debug preview, append `&portraits=missing` to exercise them, for example `?preview=live&portraits=missing` or `?preview=swapped&portraits=missing`.
 
-The equivalent [React implementation](https://github.com/getsOU/HUD-React) uses the same public contracts and panel. From version 0.4.0 the HUD is GPL-3.0-only and includes the original Boltobserv radar maps, metadata, marker shapes and utility artwork with their notices and source archive. The public sOU SDK remains MIT. Valve game artwork retains its separate copyright notices; no ownership or unrestricted artwork license is claimed.
+The equivalent [React implementation](https://github.com/getsOU/HUD-React) uses the same public contracts and panel. From version 0.4.0 the HUD is GPL-3.0-only and retains the original Boltobserv radar fallback maps, metadata, marker shapes and utility artwork with their notices and source archive. The public sOU SDK remains MIT. Valve game artwork retains its separate copyright notices; no ownership or unrestricted artwork license is claimed.
 
 ![Packaged HUD with calibrated map radar, local icons and compact edge displays over a CS2 reference scene](docs/preview.png)
 
@@ -29,7 +29,7 @@ The screenshot shows the actual packaged renderer with synthetic HUD data in an 
 
 The installed HUD is named **sOU Default HUD**; its stable package ID remains `sou-basic-wasm`.
 
-1. Download `sou-basic-wasm-0.5.4.souhud` and its SHA-256 file from [Releases](https://github.com/getsOU/HUD-WASM/releases).
+1. Download `sou-basic-wasm-0.5.5.souhud` and its SHA-256 file from [Releases](https://github.com/getsOU/HUD-WASM/releases).
 2. In the [sOU desktop app](https://www.getsou.app/get-sou), choose **HUDs → Paket importieren**, select the package and install it.
 3. Select the HUD and **Ansicht**, then copy the address for an OBS Browser Source or open the CS2 output. Use **1920 × 1080** and a transparent browser background. Use sOU's actual address rather than guessing the local port.
 4. Open its **Panel** and save/apply any captions, scene choices, references or images. All Hide checkboxes are unchecked by default: components stay enabled unless explicitly hidden.
@@ -47,7 +47,7 @@ Live playercards show positive SDK-provided round kills as a vertical icon stack
 
 The round MVP card sits below the matchbar at the same width, with the same proportional gap as the vertical player cards (12 px at 1920 px HUD width). Both areas have no outside border and use the same neutral HUD-blue background. There is no separate round-winner banner. The card appears only after an unambiguous MVP-counter increase has been observed and displays the completed round's kills and damage. Bundled Motion reveals it over 420 ms, with slightly staggered portrait/text movement and matching round-history motion. After eight seconds, including during pauses and after match end, it starts a 260 ms exit; the next freeze triggers that exit earlier. Repeated updates do not extend the display or reopen it during freeze. Reduced-motion preferences skip the movement. Live play, lost data continuity or changed session/map/match clear it immediately. Initial/stale/disconnected data and ambiguous counter jumps do not create an award; unavailable round statistics remain `—`.
 
-Version **0.5.4** uses protocol v3. Select the new version and reopen your outputs after installing. The main scene and sixteen subviews include **Roster left** and **Roster right**.
+Version **0.5.5** uses protocol v3. Select the new version and reopen your outputs after installing. The main scene and sixteen subviews include **Roster left** and **Roster right**.
 
 The additional **Live Hochkant** view uses a dedicated **1080 × 1920** composition around a transparent **1080 × 930** game window at **X 0 / Y 205**. The killfeed overlays the upper right of the game; a large MVP banner overlays its center when awarded. A compact observer floats centered over the lower game area. The lower HUD starts directly beneath the game, with complete player-card blocks vertically centered on the left/right around a central radar. Translucent card backgrounds keep the map visible underneath. The map series sits above the radar and animates out during live rounds while keeping its space reserved; competition and rotating sponsor logos overlay the upper-right game area above the killfeed. Its fixed subview runs alongside the normal live output; see [OBS setup](docs/views.md#live-hochkant).
 
@@ -64,7 +64,7 @@ The current source declares matching CT blue (`#B6DEF5`) and T gold (`#EEE1A0`) 
 - A neutral HUD-blue round MVP card below the matchbar, driven by observed MVP-counter increases and source round statistics. Each award expires after eight seconds, including during pauses and after match end; the next freeze ends its display earlier.
 - Competition branding and rotating sponsor images above the killfeed, with panel controls for rotation duration and independent proportional logo sizes.
 - Real HLAE killfeed, keyed by connection/epoch/event ID, with all supplied modifier flags and the same sOU-provided profile names as the player cards. Existing entries update after profile-name changes; unmatched participants retain event names. No kills inferred from health changes.
-- Original Boltobserv radar with the original transparent maps, coordinate metadata and object-specific Nuke/Vertigo split projection. Original-style direction drops, observer digits, observed ring, bomb carrier, flashed/dead markers and utility connect to actual public data. Buyzones appear only during source freeze/warmup. Fresh HLAE supplies the whole player frame; absent/expired HLAE falls back to GSI; optional custom calibration and separately attributed Valve overview fallbacks remain available. No permanent technical radar caption or empty replacement grid.
+- All thirteen [setpos.gg minimaps](https://github.com/setposgg/cs2-minimaps), adapted to the established flat radar style as fifteen plain SVG drawings and two shared-canvas radars. Train uses one full-size drawing. Nuke and Vertigo show both floors on a common X axis. Source calibration and geometry stay intact; both floors stay visible together, and each player/effect and site label is placed on its own floor independently of the observer. Existing direction, height scaling, observer digits, bomb/flash/death indicators, utility effects and smooth marker movement remain. Custom calibration and calibrated legacy load-error fallbacks are retained. See [map source, credit and regeneration](docs/radar-maps.md).
 - Ordered compact map-series cells below the radar, explicit stored results, exact current-map highlighting and side-aligned series wins. Full maps/veto/results and competition details remain in their presentation views. An unrelated source map never claims a configured current series slot.
 - Real prematch rosters and local profile pictures from optional, strictly match-bound local browser metadata; absent metadata does not break live output.
 - Full statistics, explicit player/team/match spotlight references, broadcast/sponsor images, ticker, manual replay/status text and deduplicated lower-third actions.
@@ -90,8 +90,8 @@ pwsh ./scripts/Build.ps1
 The script restores pinned Sass dependencies, checks the compiled stylesheet against its SCSS sources, performs locked NuGet restore, restores the project-local public `SOU.Hud.Tool`, verifies formatting, runs focused model/lifecycle/metadata/region-selection tests and actual Razor image-error event checks, publishes Release WASM, packs and validates the HUD and writes a checksum:
 
 ```text
-artifacts/sou-basic-wasm-0.5.4.souhud
-artifacts/sou-basic-wasm-0.5.4.souhud.sha256
+artifacts/sou-basic-wasm-0.5.5.souhud
+artifacts/sou-basic-wasm-0.5.5.souhud.sha256
 ```
 
 Existing output directories/packages are never overwritten. Repeat in a fresh directory:

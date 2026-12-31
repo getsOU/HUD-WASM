@@ -8,14 +8,15 @@
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/cs_italy.png",
+          "image": "assets/radar/cs_italy.svg",
           "width": 1024,
           "height": 1024,
           "posX": -2647,
           "posY": 2592,
           "scale": 4.6,
           "minZ": null,
-          "maxZ": null
+          "maxZ": null,
+          "sites": []
         }
       ]
     },
@@ -26,14 +27,15 @@
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/cs_office.png",
+          "image": "assets/radar/cs_office.svg",
           "width": 1024,
           "height": 1024,
           "posX": -1838,
           "posY": 1858,
           "scale": 4.1,
           "minZ": null,
-          "maxZ": null
+          "maxZ": null,
+          "sites": []
         }
       ]
     },
@@ -43,102 +45,79 @@
       "sites": [
         {
           "label": "A",
-          "x": 0.31,
-          "y": 0.25
+          "x": 0.304883,
+          "y": 0.256934
         },
         {
           "label": "B",
-          "x": 0.8,
-          "y": 0.4
+          "x": 0.748809,
+          "y": 0.410547
         }
       ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_ancient.png",
+          "image": "assets/radar/de_ancient.svg",
           "width": 1024,
           "height": 1024,
           "posX": -2953,
           "posY": 2164,
           "scale": 5,
           "minZ": null,
-          "maxZ": null
-        }
-      ]
-    },
-    {
-      "map": "de_ancient_night",
-      "name": "Ancient Night",
-      "sites": [
-        {
-          "label": "A",
-          "x": 0.31,
-          "y": 0.25
-        },
-        {
-          "label": "B",
-          "x": 0.8,
-          "y": 0.4
-        }
-      ],
-      "layers": [
-        {
-          "id": "main",
-          "image": "assets/radar/de_ancient_night.png",
-          "width": 1024,
-          "height": 1024,
-          "posX": -2953,
-          "posY": 2164,
-          "scale": 5,
-          "minZ": null,
-          "maxZ": null
-        }
-      ]
-    },
-    {
-      "map": "de_ancient_v1",
-      "name": "Ancient (legacy)",
-      "sites": [
-        {
-          "label": "A",
-          "x": 0.31,
-          "y": 0.25
-        },
-        {
-          "label": "B",
-          "x": 0.8,
-          "y": 0.4
-        }
-      ],
-      "layers": [
-        {
-          "id": "main",
-          "image": "assets/radar/de_ancient_v1.png",
-          "width": 1024,
-          "height": 1024,
-          "posX": -2953,
-          "posY": 2164,
-          "scale": 5,
-          "minZ": null,
-          "maxZ": null
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.304883,
+              "y": 0.256934
+            },
+            {
+              "label": "B",
+              "x": 0.748809,
+              "y": 0.410547
+            }
+          ]
         }
       ]
     },
     {
       "map": "de_anubis",
       "name": "Anubis",
-      "sites": [],
+      "sites": [
+        {
+          "label": "A",
+          "x": 0.754834,
+          "y": 0.25708
+        },
+        {
+          "label": "B",
+          "x": 0.328516,
+          "y": 0.492773
+        }
+      ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_anubis.png",
+          "image": "assets/radar/de_anubis.svg",
           "width": 1024,
           "height": 1024,
           "posX": -2796,
           "posY": 3328,
           "scale": 5.22,
           "minZ": null,
-          "maxZ": null
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.754834,
+              "y": 0.25708
+            },
+            {
+              "label": "B",
+              "x": 0.328516,
+              "y": 0.492773
+            }
+          ]
         }
       ]
     },
@@ -148,26 +127,120 @@
       "sites": [
         {
           "label": "A",
-          "x": 0.325,
-          "y": 0.26
+          "x": 0.31626,
+          "y": 0.2646
         },
         {
           "label": "B",
-          "x": 0.345,
-          "y": 0.79
+          "x": 0.346973,
+          "y": 0.806885
         }
       ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_cache.png",
+          "image": "assets/radar/de_cache.svg",
           "width": 1024,
           "height": 1024,
           "posX": -2000,
           "posY": 3250,
           "scale": 5.5,
           "minZ": null,
-          "maxZ": null
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.31626,
+              "y": 0.2646
+            },
+            {
+              "label": "B",
+              "x": 0.346973,
+              "y": 0.806885
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": "de_cbble",
+      "name": "Cobblestone",
+      "sites": [
+        {
+          "label": "A",
+          "x": 0.188525,
+          "y": 0.905132
+        },
+        {
+          "label": "B",
+          "x": 0.784131,
+          "y": 0.738135
+        }
+      ],
+      "layers": [
+        {
+          "id": "main",
+          "image": "assets/radar/de_cbble.svg",
+          "width": 1024,
+          "height": 1024,
+          "posX": -3615,
+          "posY": 2712,
+          "scale": 4.724792,
+          "minZ": null,
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.188525,
+              "y": 0.905132
+            },
+            {
+              "label": "B",
+              "x": 0.784131,
+              "y": 0.738135
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "map": "de_cobblestone",
+      "name": "Cobblestone",
+      "sites": [
+        {
+          "label": "A",
+          "x": 0.188525,
+          "y": 0.905132
+        },
+        {
+          "label": "B",
+          "x": 0.784131,
+          "y": 0.738135
+        }
+      ],
+      "layers": [
+        {
+          "id": "main",
+          "image": "assets/radar/de_cbble.svg",
+          "width": 1024,
+          "height": 1024,
+          "posX": -3615,
+          "posY": 2712,
+          "scale": 4.724792,
+          "minZ": null,
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.188525,
+              "y": 0.905132
+            },
+            {
+              "label": "B",
+              "x": 0.784131,
+              "y": 0.738135
+            }
+          ]
         }
       ]
     },
@@ -177,26 +250,38 @@
       "sites": [
         {
           "label": "A",
-          "x": 0.8,
-          "y": 0.16
+          "x": 0.796143,
+          "y": 0.168359
         },
         {
           "label": "B",
-          "x": 0.21,
-          "y": 0.12
+          "x": 0.20957,
+          "y": 0.123047
         }
       ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_dust2.png",
+          "image": "assets/radar/de_dust2.svg",
           "width": 1024,
           "height": 1024,
           "posX": -2476,
           "posY": 3239,
           "scale": 4.4,
           "minZ": null,
-          "maxZ": null
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.796143,
+              "y": 0.168359
+            },
+            {
+              "label": "B",
+              "x": 0.20957,
+              "y": 0.123047
+            }
+          ]
         }
       ]
     },
@@ -205,27 +290,39 @@
       "name": "Inferno",
       "sites": [
         {
-          "label": "A",
-          "x": 0.81,
-          "y": 0.69
+          "label": "B",
+          "x": 0.486328,
+          "y": 0.219727
         },
         {
-          "label": "B",
-          "x": 0.49,
-          "y": 0.22
+          "label": "A",
+          "x": 0.811182,
+          "y": 0.68042
         }
       ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_inferno.png",
+          "image": "assets/radar/de_inferno.svg",
           "width": 1024,
           "height": 1024,
           "posX": -2087,
           "posY": 3870,
           "scale": 4.9,
           "minZ": null,
-          "maxZ": null
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "B",
+              "x": 0.486328,
+              "y": 0.219727
+            },
+            {
+              "label": "A",
+              "x": 0.811182,
+              "y": 0.68042
+            }
+          ]
         }
       ]
     },
@@ -235,26 +332,38 @@
       "sites": [
         {
           "label": "A",
-          "x": 0.54,
-          "y": 0.76
+          "x": 0.544922,
+          "y": 0.754297
         },
         {
           "label": "B",
-          "x": 0.23,
-          "y": 0.28
+          "x": 0.230811,
+          "y": 0.284473
         }
       ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_mirage.png",
+          "image": "assets/radar/de_mirage.svg",
           "width": 1024,
           "height": 1024,
           "posX": -3230,
           "posY": 1713,
           "scale": 5,
           "minZ": null,
-          "maxZ": null
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.544922,
+              "y": 0.754297
+            },
+            {
+              "label": "B",
+              "x": 0.230811,
+              "y": 0.284473
+            }
+          ]
         }
       ]
     },
@@ -264,39 +373,55 @@
       "sites": [
         {
           "label": "A",
-          "x": 0.58,
-          "y": 0.48
-        },
-        {
-          "label": "B",
-          "x": 0.58,
-          "y": 0.58
+          "x": 0.577441,
+          "y": 0.503223
         }
       ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_nuke.png",
+          "image": "assets/radar/de_nuke.svg",
           "width": 1024,
           "height": 1024,
           "posX": -3453,
           "posY": 2887,
           "scale": 7,
           "minZ": -495,
-          "maxZ": 10000
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.577441,
+              "y": 0.503223
+            }
+          ],
+          "canvasScale": 1.01802757158,
+          "canvasX": -0.026411717922,
+          "canvasY": -0.256776908802
         },
         {
           "id": "lower",
-          "image": "assets/radar/de_nuke_lower.png",
+          "image": "assets/radar/de_nuke_lower.svg",
           "width": 1024,
           "height": 1024,
           "posX": -3453,
           "posY": 2887,
           "scale": 7,
-          "minZ": -10000,
-          "maxZ": -495
+          "minZ": null,
+          "maxZ": -495,
+          "sites": [
+            {
+              "label": "B",
+              "x": 0.565527,
+              "y": 0.543359
+            }
+          ],
+          "canvasScale": 1.01802757158,
+          "canvasX": -0.026411717922,
+          "canvasY": 0.221848488865
         }
-      ]
+      ],
+      "compositeImage": "assets/radar/de_nuke_combined.svg"
     },
     {
       "map": "de_overpass",
@@ -304,26 +429,38 @@
       "sites": [
         {
           "label": "A",
-          "x": 0.55,
-          "y": 0.23
+          "x": 0.494775,
+          "y": 0.204443
         },
         {
           "label": "B",
-          "x": 0.7,
-          "y": 0.31
+          "x": 0.699951,
+          "y": 0.322461
         }
       ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_overpass.png",
+          "image": "assets/radar/de_overpass.svg",
           "width": 1024,
           "height": 1024,
           "posX": -4831,
           "posY": 1781,
           "scale": 5.2,
           "minZ": null,
-          "maxZ": null
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.494775,
+              "y": 0.204443
+            },
+            {
+              "label": "B",
+              "x": 0.699951,
+              "y": 0.322461
+            }
+          ]
         }
       ]
     },
@@ -332,38 +469,39 @@
       "name": "Train",
       "sites": [
         {
-          "label": "A",
-          "x": 0.63,
-          "y": 0.49
+          "label": "B",
+          "x": 0.542578,
+          "y": 0.806201
         },
         {
-          "label": "B",
-          "x": 0.52,
-          "y": 0.76
+          "label": "A",
+          "x": 0.645898,
+          "y": 0.522949
         }
       ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_train.png",
+          "image": "assets/radar/de_train.svg",
           "width": 1024,
           "height": 1024,
           "posX": -2308,
           "posY": 2078,
           "scale": 4.082077,
-          "minZ": -50,
-          "maxZ": 20000
-        },
-        {
-          "id": "lower",
-          "image": "assets/radar/de_train_lower.png",
-          "width": 1024,
-          "height": 1024,
-          "posX": -2308,
-          "posY": 2078,
-          "scale": 4.082077,
-          "minZ": -5000,
-          "maxZ": -50
+          "minZ": null,
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "B",
+              "x": 0.542578,
+              "y": 0.806201
+            },
+            {
+              "label": "A",
+              "x": 0.645898,
+              "y": 0.522949
+            }
+          ]
         }
       ]
     },
@@ -373,39 +511,59 @@
       "sites": [
         {
           "label": "A",
-          "x": 0.705,
-          "y": 0.585
+          "x": 0.705664,
+          "y": 0.581787
         },
         {
           "label": "B",
-          "x": 0.222,
-          "y": 0.223
+          "x": 0.224609,
+          "y": 0.235449
         }
       ],
       "layers": [
         {
           "id": "main",
-          "image": "assets/radar/de_vertigo.png",
+          "image": "assets/radar/de_vertigo.svg",
           "width": 1024,
           "height": 1024,
           "posX": -3168,
           "posY": 1762,
           "scale": 4,
           "minZ": 11700,
-          "maxZ": 20000
+          "maxZ": null,
+          "sites": [
+            {
+              "label": "A",
+              "x": 0.705664,
+              "y": 0.581787
+            },
+            {
+              "label": "B",
+              "x": 0.224609,
+              "y": 0.235449
+            }
+          ],
+          "canvasScale": 0.839160839161,
+          "canvasX": 0.112789554196,
+          "canvasY": -0.114674388112
         },
         {
           "id": "lower",
-          "image": "assets/radar/de_vertigo_lower.png",
+          "image": "assets/radar/de_vertigo_lower.svg",
           "width": 1024,
           "height": 1024,
           "posX": -3168,
           "posY": 1762,
           "scale": 4,
-          "minZ": -10000,
-          "maxZ": 11700
+          "minZ": null,
+          "maxZ": 11700,
+          "sites": [],
+          "canvasScale": 0.839160839161,
+          "canvasX": 0.112789554196,
+          "canvasY": 0.291083916084
         }
-      ]
+      ],
+      "compositeImage": "assets/radar/de_vertigo_combined.svg"
     }
   ]
 }

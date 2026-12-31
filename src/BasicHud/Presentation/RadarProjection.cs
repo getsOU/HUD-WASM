@@ -137,13 +137,18 @@ public sealed class RadarProjection
         double? observedZ = Finite(observedPosition) ? observedPosition!.Z : null;
         if (fresh && game?.ObservedPlayer?.SteamId is { } observedId && !radar!.Players.IsDefault && radar.Players.FirstOrDefault(player => player.SteamId == observedId)?.Position is { } observedHlae && Finite(observedHlae)) observedZ = observedHlae.Z;
         var selected = context.RadarCatalog.Select(game?.Map, observedZ);
-        var bolt = calibrated ? null : context.BoltRadarCatalog.Find(game?.Map);
-        var boltImage = bolt is not null ? context.ResolveAsset(bolt.Image) : null;
-        if (boltImage is null) bolt = null;
+        // Keep the existing height-dependent marker appearance independently of map artwork.
+        var appearance = calibrated ? null : context.BoltRadarCatalog.Find(game?.Map);
+        var bolt = appearance;
         RadarLayer? layer = null;
-        if (bolt is not null) overview = boltImage;
-        else if (!calibrated && selected is { } automatic && context.ResolveAsset(automatic.Layer.Image) is { } automaticImage)
-        { overview = automaticImage; layer = automatic.Layer; }
+        RadarMap? combinedMap = null;
+        if (!calibrated && selected is { } automatic && context.ResolveAsset(automatic.Map.CompositeImage ?? automatic.Layer.Image) is { } automaticImage)
+        { overview = automaticImage; layer = automatic.Layer; bolt = null; combinedMap = automatic.Map.CompositeImage is null ? null : automatic.Map; }
+        else if (bolt is not null)
+        {
+            overview = context.ResolveAsset(bolt.Image);
+            if (overview is null) bolt = null;
+        }
         double x0 = 0, x1 = 1, y0 = 0, y1 = 1;
         if (calibrated)
         {
@@ -159,31 +164,37 @@ public sealed class RadarProjection
             x0 = raw.Min(item => item.Position.X) - 256; x1 = raw.Max(item => item.Position.X) + 256;
             y0 = raw.Min(item => item.Position.Y) - 256; y1 = raw.Max(item => item.Position.Y) + 256;
         }
-        var markers = raw.Select(item =>
+        var markers = raw.Where(item => combinedMap is null || combinedMap.Layers.Any(floor => floor.Contains(item.Position.Z))).Select(item =>
         {
-            var point = bolt is not null ? BoltRadarCatalog.Project(bolt, item.Position) : ((item.Position.X - x0) / (x1 - x0) * 100, (y1 - item.Position.Y) / (y1 - y0) * 100);
+            var markerLayer = combinedMap?.Layers.FirstOrDefault(floor => floor.Contains(item.Position.Z)) ?? layer;
+            var point = bolt is not null ? BoltRadarCatalog.Project(bolt, item.Position) : combinedMap is not null && markerLayer is not null
+                ? markerLayer.Project(item.Position.X, item.Position.Y, true) : ((item.Position.X - x0) / (x1 - x0) * 100, (y1 - item.Position.Y) / (y1 - y0) * 100);
             var player = item.Kind == "player" ? context.Players.FirstOrDefault(player => "player:" + player.SteamId == item.Key) : null;
             var grenade = item.Kind == "grenade" && game?.Grenades is { IsDefault: false } source ? source.FirstOrDefault(grenade => "grenade:" + grenade.Id == item.Key) : null;
             var projectile = grenade?.Type switch { GrenadeKind.Smoke => "smoke", GrenadeKind.Flashbang => "flashbang", GrenadeKind.HighExplosive => "frag", GrenadeKind.Molotov or GrenadeKind.Incendiary or GrenadeKind.Firebomb => "firebomb", _ => null };
             var image = projectile is not null && item.Side is TeamSide.CounterTerrorists or TeamSide.Terrorists ? context.ResolveAsset($"assets/boltobserv/img/projectile-img-{projectile}-{(item.Side == TeamSide.CounterTerrorists ? "CT" : "T")}.webp") : null;
             var diameter = item.Kind switch { "smoke" => 300, "flame" => 100, "flash" => 290, _ => 0 };
-            var worldUnits = bolt?.Metadata?.Resolution * 1024 ?? (layer?.Width * layer?.Scale ?? (x1 - x0));
+            var worldUnits = combinedMap is not null && markerLayer is not null ? markerLayer.Width * markerLayer.Scale / markerLayer.CanvasScale
+                : bolt?.Metadata?.Resolution * 1024 ?? (layer?.Width * layer?.Scale ?? (x1 - x0));
             return new RadarMarker(item.Key, item.Label, point.Item1, point.Item2,
             Finite(item.Forward) && (item.Forward!.X != 0 || item.Forward.Y != 0) ? Math.Atan2(-item.Forward.Y, item.Forward.X) * 180 / Math.PI : null,
-            item.Side, item.Dead, item.Kind, layer?.MinZ is { } minZ && item.Position.Z < minZ ? "lower" : layer?.MaxZ is { } maxZ && item.Position.Z >= maxZ ? "higher" : null)
+            item.Side, item.Dead, item.Kind, combinedMap is not null ? null : layer?.MinZ is { } minZ && item.Position.Z < minZ ? "lower" : layer?.MaxZ is { } maxZ && item.Position.Z >= maxZ ? "higher" : null)
             {
-                MotionKey = $"{resetKey}:{motionGeneration}:{timeline}:{(fresh ? "hlae" : "gsi")}:{overview}:{(bolt is null ? -1 : Array.FindIndex(bolt.Metadata!.Splits, split => item.Position.Z > split.Bounds!.Bottom && item.Position.Z < split.Bounds.Top))}:{item.Dead}:{item.Key}:{(player?.SteamId is { } motionId ? playerJumps.GetValueOrDefault(motionId) : 0)}",
+                MotionKey = $"{resetKey}:{motionGeneration}:{timeline}:{(fresh ? "hlae" : "gsi")}:{overview}:{(layer is not null && selected is { } current ? current.Map.Layers.FirstOrDefault(floor => floor.Contains(item.Position.Z))?.Id : null)}:{(appearance is null ? -1 : Array.FindIndex(appearance.Metadata!.Splits, split => item.Position.Z > split.Bounds!.Bottom && item.Position.Z < split.Bounds.Top))}:{item.Dead}:{item.Key}:{(player?.SteamId is { } motionId ? playerJumps.GetValueOrDefault(motionId) : 0)}",
                 Observed = player?.SteamId is { } id && id == game?.ObservedPlayer?.SteamId,
                 BombCarrier = player is not null && EquipmentPresentation.HasBomb(player, game),
                 Flashed = player?.Flashed is > 31,
                 Image = image,
-                Scale = item.Dead || bolt is null ? .7 : BoltRadarCatalog.MarkerScale(bolt, item.Position.Z),
+                Scale = item.Dead || appearance is null ? .7 : BoltRadarCatalog.MarkerScale(appearance, item.Position.Z),
                 Diameter = diameter > 0 && double.IsFinite(worldUnits) && worldUnits > 0 ? diameter / worldUnits * 100 : item.Kind == "grenade" ? 4 : 3.92,
                 EffectOpacity = item.Kind == "flash" && flashes.TryGetValue(item.Key[6..], out var flash) ? FlashOpacity(context.Now - flash.StartedAt) : 1
             };
         }).Where(item => item.X is >= 0 and <= 100 && item.Y is >= 0 and <= 100).OrderBy(item => item.Kind == "player" ? item.Observed ? 3 : item.Dead ? 1 : 2 : 0).ToArray();
-        var label = calibrated ? "Custom overview" : bolt is not null ? $"{bolt.Name} · Boltobserv" : layer is not null && selected is { } chosen ? $"{chosen.Map.Name} · Valve overview" : "Relative positions · map unavailable";
-        return new($"{label} · {(fresh ? "HLAE" : "GSI")}", calibrated || layer is not null || bolt is not null ? overview : null, markers, layer is not null && bolt is null ? selected?.Map.Sites : null)
+        var label = calibrated ? "Custom overview" : bolt is not null ? $"{bolt.Name} · Boltobserv" : layer is not null && selected is { } chosen ? $"{chosen.Map.Name} · Calibrated overview" : "Relative positions · map unavailable";
+        var sites = combinedMap is not null ? combinedMap.Layers.SelectMany(floor => (floor.Sites ?? combinedMap.Sites)
+            .Select(site => new RadarSite(site.Label, site.X * floor.CanvasScale + floor.CanvasX, site.Y * floor.CanvasScale + floor.CanvasY))).ToArray()
+            : layer?.Sites ?? (layer is not null ? selected?.Map.Sites : null);
+        return new($"{label} · {(fresh ? "HLAE" : "GSI")}", calibrated || layer is not null || bolt is not null ? overview : null, markers, sites)
         {
             SampleKey = fresh ? $"hlae:{frame}" : $"gsi:{context.Snapshot?.SessionId}:{context.Snapshot?.Revision}",
             IsBoltobserv = bolt is not null,

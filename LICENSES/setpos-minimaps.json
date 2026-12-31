@@ -1,0 +1,147 @@
+{
+  "upstream": "https://github.com/setposgg/cs2-minimaps",
+  "revision": "6176dd632803196da4ea1036b31217f655fb4631",
+  "credit": "Minimaps by setpos.gg (https://setpos.gg)",
+  "license": "CC-BY-4.0",
+  "licenseSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+  "changes": "Plain SVGs with HUD floor/wall colors and plant zones from the corresponding zoned SVGs. Original geometry, line weights and calibration retained. Train uses only the main drawing. Nuke and Vertigo combine both floors without duplicating the upper silhouette.",
+  "catalogSha256": "4f25515372a6ee6ca028a84d40a76cc3da0c2a6b36c97be0d8aef88d82a623d5",
+  "files": [
+    {
+      "path": "assets/radar/de_mirage.svg",
+      "source": "maps/mirage/mirage-plain.svg",
+      "sourceSha256": "ed03c46f534437d54e28b8415a838482a445d37b2318df6b71c9a6e895d021e0",
+      "siteSource": "maps/mirage/mirage.svg",
+      "siteSourceSha256": "bb11f4a24a5a305e238f4b5b0e85d4551f30814fecb612f431334626ab63a7b3",
+      "sha256": "c8bc0347486c7dd4429234bebedc105db8fc48e379297abc51bfddf98ed9b1d2"
+    },
+    {
+      "path": "assets/radar/de_dust2.svg",
+      "source": "maps/dust2/dust2-plain.svg",
+      "sourceSha256": "a557361034683d83a8ce686ec4aed9958f6ca4cb52f044f19d40301b640f9ed0",
+      "siteSource": "maps/dust2/dust2.svg",
+      "siteSourceSha256": "1530d036093c31101141dc12e2dd2f0ab0a051a6d14ba0e1e01ff610e72397a4",
+      "sha256": "297963f3efe8f635784cc96d417c1f9b05de3814a3897e4ee742661bca25483b"
+    },
+    {
+      "path": "assets/radar/de_anubis.svg",
+      "source": "maps/anubis/anubis-plain.svg",
+      "sourceSha256": "e117d440bd172112881c7a475eb5ae77e5390ec9b595094abd5edb5e0b5df48b",
+      "siteSource": "maps/anubis/anubis.svg",
+      "siteSourceSha256": "aa134ad906505bbfd2e2e5b11946cceb589de01a84a3c5119c577c0656fe2ee9",
+      "sha256": "5502657e9f0fdb23018f01450eb533d3481c8a00b151602b21aa63915823e9e4"
+    },
+    {
+      "path": "assets/radar/de_inferno.svg",
+      "source": "maps/inferno/inferno-plain.svg",
+      "sourceSha256": "c1da8c2b7a921c30b63e03a30e3321f973ba351cbe4a346fe2ed7600e6e8f9ae",
+      "siteSource": "maps/inferno/inferno.svg",
+      "siteSourceSha256": "b96830da809b1c0dac48dc2306cd662d4c2fc77a593c3dd7a399123a9e024e8a",
+      "sha256": "3e36000c1d734d6623583411aa52d37f95d35e7cc676cd3ad11d86ba3326e050"
+    },
+    {
+      "path": "assets/radar/de_ancient.svg",
+      "source": "maps/ancient/ancient-plain.svg",
+      "sourceSha256": "f92f19ab375d4505c675949b1f09436fd05126980cc07d9ebc89a0a445900115",
+      "siteSource": "maps/ancient/ancient.svg",
+      "siteSourceSha256": "3298ad8859bf83fa14df24c6aea4f5a63a43388629ce21ca06268fd0ba981f19",
+      "sha256": "01d99a0b0fa9d937e95db0aa05243d47bf92542c3a979b5cc96cc8a6d90de6dc"
+    },
+    {
+      "path": "assets/radar/de_nuke.svg",
+      "source": "maps/nuke/nuke-plain.svg",
+      "sourceSha256": "e49dbda1f49e95b1b41845ffb1ff7bec366b36b9b4e99db441e1d26aa7d38048",
+      "siteSource": "maps/nuke/nuke.svg",
+      "siteSourceSha256": "80b5fbc332dc0155a865ecd1e21c2c809b60cfba2ef8e2cfa8b25a52ea8fed53",
+      "sha256": "c57fe9cf0fa4b46f1c728ca64153e004c0bc7288cb441240e7ec08583ee3fc56"
+    },
+    {
+      "path": "assets/radar/de_nuke_lower.svg",
+      "source": "maps/nuke/nuke-lower-plain.svg",
+      "sourceSha256": "17d83332747e54eb27a27b58e7d13fcd1c6852f9c9684d5be20326fc392b27c2",
+      "siteSource": "maps/nuke/nuke-lower.svg",
+      "siteSourceSha256": "457288187655a29086aa4729b49ddd929fdbb2cc2f9112778a85f721fd97f2ab",
+      "sha256": "5d0326cea70522a1420045311f79986822e67e31280a49044bb9774999b4bbc1"
+    },
+    {
+      "path": "assets/radar/de_nuke_combined.svg",
+      "derivedFrom": [
+        "assets/radar/de_nuke.svg",
+        "assets/radar/de_nuke_lower.svg"
+      ],
+      "sha256": "52b6c60430318dc118b4a18474034eb9ec7cb1ea9bbb89e635b3ef5e6323e62d"
+    },
+    {
+      "path": "assets/radar/de_cache.svg",
+      "source": "maps/cache/cache-plain.svg",
+      "sourceSha256": "ec3cb0ed397b72c2536f4c773e1820bc6074c0feefabedeae0a818deca56b404",
+      "siteSource": "maps/cache/cache.svg",
+      "siteSourceSha256": "3f70a70987d54a3021a1ac7272d08087deba569aec0c23874152c51dc6ed4c47",
+      "sha256": "0febe8c303b60fe2dcda8713eb526aefee88460f91ebd480cec49835d7504212"
+    },
+    {
+      "path": "assets/radar/de_cbble.svg",
+      "source": "maps/cobblestone/cobblestone-plain.svg",
+      "sourceSha256": "02df8f8fdd83236e20fb795d26f6918a5d1b372644187077dfac598acc3a98de",
+      "siteSource": "maps/cobblestone/cobblestone.svg",
+      "siteSourceSha256": "8f7008651b8cf6f853a334dbb50647292b60df4b1f10bf6d5685e187953cadb2",
+      "sha256": "1f262459b07056c460952ef0a8f572b54531a5d593841e54cc26c02dc4b5f82f"
+    },
+    {
+      "path": "assets/radar/de_overpass.svg",
+      "source": "maps/overpass/overpass-plain.svg",
+      "sourceSha256": "e484467d879fa2c300dfb17a23a97c1b8646b11f61630bbcdd5db1232646177b",
+      "siteSource": "maps/overpass/overpass.svg",
+      "siteSourceSha256": "d50382aaa46ab1c3929ba67967e62fea2c7aec2466ccbb99d963c2d5ef9704a6",
+      "sha256": "c54478000ea1d187f3f42ca12290d602a6eb59d648c6a30209f16ee842dd06ac"
+    },
+    {
+      "path": "assets/radar/de_train.svg",
+      "source": "maps/train/train-plain.svg",
+      "sourceSha256": "b096fa94a19ec2fc58af916cfe737e8e6b4a2ea2d2bdbc1e8e765feb225b99d3",
+      "siteSource": "maps/train/train.svg",
+      "siteSourceSha256": "e865495349a3c8f9d9dfe183d50902acb0b0244d75cb4bddee41612c725d8484",
+      "sha256": "227a47beb02ed7346dc97c870cdff579cc4f26717de55c6891a881c4ab4e5659"
+    },
+    {
+      "path": "assets/radar/cs_office.svg",
+      "source": "maps/office/office-plain.svg",
+      "sourceSha256": "8c78f1a7d163b8b723e4204de0f5f1c29ccceca757a9d9d0ea68736f6e382582",
+      "siteSource": "maps/office/office.svg",
+      "siteSourceSha256": "ae0b2dbe4cbe9535570a113a62527963c1e4f79c3c1e65308cea26e800650925",
+      "sha256": "85ca5be0bad1e8efe02fe95c7334712c6cf697555b937797d2cffb0fb2562ea5"
+    },
+    {
+      "path": "assets/radar/cs_italy.svg",
+      "source": "maps/italy/italy-plain.svg",
+      "sourceSha256": "b014276ab9418fa6fd8ecddcff70306f9c02859ad69b6486f0082c470909582c",
+      "siteSource": "maps/italy/italy.svg",
+      "siteSourceSha256": "cb208a88856a5118fbe9d307238e30c5d223737d0ddeb5c1f5729980d8e57034",
+      "sha256": "6c9ae307f15a02d3d4e8b0d678ebcc7a1a2daa98c673ecc3e750875ec6f43eda"
+    },
+    {
+      "path": "assets/radar/de_vertigo.svg",
+      "source": "maps/vertigo/vertigo-plain.svg",
+      "sourceSha256": "f38ba43818c49a5e460a576953551aa38304e61de95f44344a7e1bdc688cf29b",
+      "siteSource": "maps/vertigo/vertigo.svg",
+      "siteSourceSha256": "dd61a8b8140007851fefdc141204ede27d0066769a3d21f53e3576647a5fadad",
+      "sha256": "7039626aa7385c4261b25d673e8c88244d6e9cb5a4d6f79e299b2b4d664f4de7"
+    },
+    {
+      "path": "assets/radar/de_vertigo_lower.svg",
+      "source": "maps/vertigo/vertigo-lower-plain.svg",
+      "sourceSha256": "5db7106d1b7d4b24718c65396b7ebbc009f51da0bea8bb0f512f48d791d51ef6",
+      "siteSource": "maps/vertigo/vertigo-lower.svg",
+      "siteSourceSha256": "22acd9885886a2752bc7b67c599215cb0814ce9ce69693492ff655db9df21e46",
+      "sha256": "68512ae55ebff3deece846349e49b5403ddd6be7e103dbf420fdbdcced865c85"
+    },
+    {
+      "path": "assets/radar/de_vertigo_combined.svg",
+      "derivedFrom": [
+        "assets/radar/de_vertigo.svg",
+        "assets/radar/de_vertigo_lower.svg"
+      ],
+      "sha256": "74cb39e7a32379205595d78ff6d61c9eaaa6cfc0e9f2dd9381fe7d9de6d86f10"
+    }
+  ]
+}

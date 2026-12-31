@@ -42,8 +42,18 @@ const missing=structuredClone(base);missing.managedMatch.teamA.logo=null;missing
 missing.game.players[0].name='ASTER_LONG_NAME_12345';missing.game.players[0].money=16000;missing.game.players[0].stats={...missing.game.players[0].stats,kills:28,deaths:12};missing.game.players[0].weapons[0].ammoClip=100;missing.game.players[0].weapons[0].ammoReserve=200;missing.game.observedPlayer=structuredClone(missing.game.players[0]);
 const waiting=structuredClone(base);waiting.game=null;waiting.freshness='waiting';waiting.receivedAt=null;
 const final=structuredClone(base);final.game.killFeed=final.game.killFeed.map(k=>({...k,id:k.id+100}));
-const terrainMaps=['de_ancient','de_anubis','de_cache','de_dust2','de_inferno','de_mirage','de_nuke','de_overpass','de_train','de_vertigo'];
-const terrains=terrainMaps.map(map=>{const state=structuredClone(final);state.game.map=map;return state;});
+const terrainMaps=['de_ancient','de_anubis','de_cache','de_dust2','de_inferno','de_mirage','de_nuke','de_overpass','de_train','de_vertigo','cs_office','cs_italy','de_cbble'];
+const radarCatalog=JSON.parse(await readFile(path.join(pkg,'wwwroot/assets/radar/catalog.json'),'utf8'));
+const compositeSamples={de_nuke:{x:550,y:505},de_vertigo:{x:523,y:512}};
+const terrainLevels=[...terrainMaps.map(map=>({map,z:map==='de_vertigo'?11700:map==='de_train'?-51:0,suffix:''})),
+    {map:'de_nuke',z:-496,suffix:'_lower'},{map:'de_vertigo',z:11699,suffix:'_lower'}];
+const terrains=terrainLevels.map(({map,z,suffix})=>{const state=structuredClone(final);state.game.map=map;state.game.radar=null;
+    state.game.players.forEach(p=>{if(p.position)p.position.z=z;});
+    if(compositeSamples[map]){
+        const source=radarCatalog.maps.find(m=>m.map===map).layers[0],point=compositeSamples[map],split=source.minZ;
+        state.game.players.forEach((p,i)=>{p.position={x:source.posX+point.x*source.scale,y:source.posY-point.y*source.scale,z:split+(i<5?16:-16)};});
+    }
+    state.game.observedPlayer=structuredClone(state.game.players[suffix?5:0]);return state;});
 const seriesCounts=[0,1,5,9];
 const seriesStates=seriesCounts.map(count=>{
     const state=structuredClone(final),m=state.managedMatch;
@@ -233,9 +243,31 @@ try{
     await command({kind:'step'});await page.locator('.waiting').waitFor();await check('no game');
     await command({kind:'step'});await page.locator('.roster .live-player').first().waitFor();await check('restored live');
     await page.screenshot({path:path.join(out,'live-portrait-1080x1920.png')});assert.deepEqual(errors,[]);
-    for(const map of terrainMaps){
-        await command({kind:'step'});await until(async()=>await page.locator('.radar-widget svg > image').first().getAttribute('href')?.then(href=>href?.endsWith('/'+map+'/radar.png')),'terrain '+map);
-        await check('terrain '+map);
+    const combinedPositions=new Map();
+    for(const {map,suffix} of terrainLevels){
+        const composite=!!compositeSamples[map],filename=map+(composite?'_combined':suffix)+'.svg';
+        await command({kind:'step'});await until(async()=>await page.locator('.radar-widget svg > image').first().getAttribute('href')?.then(href=>href?.endsWith('/assets/radar/'+filename)),'terrain '+map+suffix);
+        await check('terrain '+map+suffix);
+        if(map==='de_nuke')assert.deepEqual(await page.locator('.radar-site').allTextContents(),['A','B'],'both Nuke sites remain visible on their floor');
+        if(map==='de_vertigo')assert.equal(await page.locator('.radar-site').count(),2,'Vertigo sites remain on the upper part of the shared canvas');
+        if(composite){
+            const aligned=await page.locator('.radar-widget').evaluate(async(radar,point)=>{
+                const source=await(await fetch(radar.querySelector('svg > image').getAttribute('href'))).text();
+                const doc=new DOMParser().parseFromString(source,'image/svg+xml');
+                return ['main','lower'].map((floor,i)=>{
+                    const matrix=doc.querySelector(`[data-floor="${floor}"]`).transform.baseVal.consolidate().matrix;
+                    const actual=new DOMPoint(point.x,point.y).matrixTransform(matrix);
+                    const marker=[...radar.querySelectorAll('.radar-player')].find(e=>e.querySelector('.radar-digit-text')?.textContent===(i?'6':'1'));
+                    return {x:Number(marker.dataset.radarX),y:Number(marker.dataset.radarY),expectedX:actual.x/1024*100,expectedY:actual.y/1024*100};
+                });
+            },compositeSamples[map]);
+            assert(aligned.every(p=>Math.abs(p.x-p.expectedX)<.0011&&Math.abs(p.y-p.expectedY)<.0011),'actual WASM player targets align with both embedded SVG floor transforms: '+map);
+            assert(aligned[0].x===aligned[1].x&&aligned[0].y<50&&aligned[1].y>50,'identical XY positions remain separate on upper and lower: '+map);
+            const positions=aligned.map(({x,y})=>({x,y}));
+            if(suffix)assert.deepEqual(positions,combinedPositions.get(map),'observer switching floors never moves either player or changes the shared drawing');
+            else combinedPositions.set(map,positions);
+            await page.screenshot({path:path.join(out,'combined-'+map+(suffix?'-observing-lower':'-observing-upper')+'.png')});
+        }
         const fit=await page.locator('.radar-widget').evaluate(async radar=>{
             const image=new Image();image.src=radar.querySelector('svg > image').getAttribute('href');await image.decode();
             const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
@@ -246,7 +278,7 @@ try{
             const r=radar.getBoundingClientRect(),series=document.querySelector('.live-map-series').getBoundingClientRect(),hud=document.querySelector('.hud').getBoundingClientRect();
             return {top:r.top+r.height*first/canvas.height,bottom:r.top+r.height*(last+1)/canvas.height,allowedTop:series.bottom,allowedBottom:hud.bottom-hud.width*.03};
         });
-        assert(fit.top>=fit.allowedTop-1&&fit.bottom<=fit.allowedBottom+1,map+': actual PNG terrain fits completely below the game without cropping');
+        assert(fit.top>=fit.allowedTop-1&&fit.bottom<=fit.allowedBottom+1,map+': actual radar terrain fits completely below the game without cropping');
     }
     for(const count of seriesCounts){
         await command({kind:'step'});await until(async()=>await page.locator('.live-map-series article').count()===count,'series '+count);

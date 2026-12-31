@@ -6369,6 +6369,45 @@ textarea {
 .hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/de_vertigo/radar.png"]) {
   --portrait-radar-art-bottom: 1;
 }
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/cs_italy.svg"]) {
+  --portrait-radar-art-bottom: 1;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/cs_office.svg"]) {
+  --portrait-radar-art-bottom: 0.972657;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_ancient.svg"]) {
+  --portrait-radar-art-bottom: 0.923829;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_anubis.svg"]) {
+  --portrait-radar-art-bottom: 0.965821;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_cache.svg"]) {
+  --portrait-radar-art-bottom: 0.853516;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_cbble.svg"]) {
+  --portrait-radar-art-bottom: 0.969727;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_dust2.svg"]) {
+  --portrait-radar-art-bottom: 0.983399;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_inferno.svg"]) {
+  --portrait-radar-art-bottom: 0.930665;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_mirage.svg"]) {
+  --portrait-radar-art-bottom: 0.850586;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_nuke_combined.svg"]) {
+  --portrait-radar-art-bottom: 0.984375;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_overpass.svg"]) {
+  --portrait-radar-art-bottom: 1;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_train.svg"]) {
+  --portrait-radar-art-bottom: 0.933594;
+}
+.hud.scene-live.scene-live-portrait:has(> .radar-widget > svg > image[href$="/assets/radar/de_vertigo_combined.svg"]) {
+  --portrait-radar-art-bottom: 0.984375;
+}
 .hud.scene-live.scene-live-portrait {
   --portrait-caption-height: 4.5cqw;
   --portrait-score-height: 12.3cqw;

@@ -98,6 +98,31 @@
             --portrait-radar-art-bottom: #{$bottom};
         }
     }
+    // Visible alpha bounds of the pinned setpos SVGs; keep the full calibrated square.
+    @each $map,
+        $bottom
+            in (
+                "cs_italy": 1,
+                "cs_office": 0.972657,
+                "de_ancient": 0.923829,
+                "de_anubis": 0.965821,
+                "de_cache": 0.853516,
+                "de_cbble": 0.969727,
+                "de_dust2": 0.983399,
+                "de_inferno": 0.930665,
+                "de_mirage": 0.850586,
+                "de_nuke_combined": 0.984375,
+                "de_overpass": 1,
+                "de_train": 0.933594,
+                "de_vertigo_combined": 0.984375
+            )
+    {
+        &:has(
+            > .radar-widget > svg > image[href$="/assets/radar/#{$map}.svg"]
+        ) {
+            --portrait-radar-art-bottom: #{$bottom};
+        }
+    }
     --portrait-caption-height: 4.5cqw;
     --portrait-score-height: 12.3cqw;
     --matchbar-left: 0cqw;
