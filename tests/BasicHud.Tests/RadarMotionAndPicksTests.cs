@@ -65,6 +65,40 @@ static class RadarMotionAndPicksTests
         var upperMarker = floorProjection.Project(FloorContext(upper, now.AddMilliseconds(50))).Markers.Single();
         check(upperMarker.MotionKey != lowerMarker.MotionKey && Math.Abs(upperMarker.X - lowerMarker.X - 40) < .001,
             "an original composite-map floor transition cuts movement across split offsets even for a small world-space step");
+        var objects = new RadarProjection();
+        var smoke = new GrenadeState("throw", GrenadeKind.Smoke, "one", new(0, 0, -10), new(1, 2, 3), .3, null);
+        var carrier = player with { Weapons = [new("c4", "weapon_c4", WeaponCategory.Bomb, WeaponStatus.Holstered, null, null, null, null)] };
+        var thrown = lower with { Players = [carrier], Grenades = [smoke], Bomb = new(BombStatus.Dropped, null, smoke.Position, null) };
+        RadarView Objects(GameState state) => objects.Project(FloorContext(state, now));
+        RadarMarker Throw(GrenadeState grenade) => Objects(thrown with { Grenades = [grenade] }).Markers.Single(m => m.Key == "grenade:throw");
+        var start = Objects(thrown);
+        var shifted = smoke with { Position = new(.0001, .0002, -10) };
+        var travel = Objects(thrown with { Grenades = [shifted], Bomb = thrown.Bomb! with { Position = shifted.Position } });
+        check(start.Markers.All(m => !m.BombCarrier) && travel.Markers.Count(m => m.InFlight) == 2 &&
+            travel.Markers.Where(m => m.InFlight).All(m => start.Markers.Any(s => s.MotionKey == m.MotionKey && s.X != m.X && s.Y != m.Y)),
+            "C4 drop overrides stale inventory and tiny object changes retain flight identity without a player sample");
+        var initial = start.Markers.Single(m => m.Kind == "grenade");
+        check(Throw(smoke with { Position = new(0, 0, 10) }).MotionKey != initial.MotionKey,
+            "a projectile crossing a composite floor boundary cuts its screen path");
+        var jumped = Throw(smoke with { Position = new(400, 0, -10) });
+        var returned = Throw(smoke);
+        check(returned.MotionKey != jumped.MotionKey && returned.MotionKey != initial.MotionKey &&
+            Throw(smoke with { LifetimeSeconds = .1 }).MotionKey != returned.MotionKey, "teleports and reused grenade IDs start fresh trajectories");
+        check(Throw(smoke with { Velocity = new(0, 0, 0) }) is { InFlight: false } &&
+            Throw(smoke with { EffectTimeSeconds = .1 }) is { Kind: "smoke", InFlight: false }, "landing and deployment use direct positions");
+        var pickup = Objects(thrown with { Bomb = new(BombStatus.Carried, "one", null, null), Grenades = [] });
+        check(pickup.Markers is [{ BombCarrier: true }] && Objects(thrown).Markers.Single(m => m.Key == "bomb").MotionKey !=
+            start.Markers.Single(m => m.Key == "bomb").MotionKey, "pickup removes ground C4 and the next drop has no previous target");
+        var airborne = new[] { GrenadeKind.HighExplosive, GrenadeKind.Flashbang, GrenadeKind.Smoke, GrenadeKind.Decoy,
+            GrenadeKind.Molotov, GrenadeKind.Incendiary, GrenadeKind.Firebomb };
+        check(airborne.All(type => Throw(smoke with { Type = type, Velocity = null }) is { InFlight: true, UtilitySymbol: not null }),
+            "each utility type supports position-only samples and has visible artwork");
+        var interrupted = FloorContext(thrown, now);
+        check(objects.Project(interrupted with { Snapshot = interrupted.Snapshot! with { Freshness = DataFreshness.Stale } }).Markers.All(m => !m.InFlight),
+            "stale data cancels object motion immediately");
+        var live = Objects(thrown);
+        check(Objects(thrown with { RoundNumber = 2 }).Markers.Where(m => m.InFlight).All(m => live.Markers.All(s => s.MotionKey != m.MotionKey)),
+            "a round boundary resets every active object");
         var stale = projection.Project(Context(moving, now.AddMilliseconds(751)));
         check(stale.Markers.Count == 2 && stale.Markers[0].MotionKey != next.Markers[0].MotionKey, "expired HLAE falls back as a whole frame and resets movement across source boundaries");
         var map = new ManagedMatchMap("map", "Mirage", "de_mirage", 1);

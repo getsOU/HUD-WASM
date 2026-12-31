@@ -193,6 +193,16 @@ static class RenderTests
                 && renderer.HasAttribute(radar, "data-radar-sample", "source:42")
                 && renderer.HasDescendantAttribute(radar, "href", "assets/radar-digits.svg#digit-3"),
                 "actual radar publishes precise motion targets and the existing Arimo numeral outline without owning animation styles");
+            await renderer.Render(radar, new()
+            {
+                [nameof(Radar.View)] = new RadarView("Utility", overview,
+                [new("grenade:1", "Decoy", 10.123456789, 23.987654321, null, null, false, "grenade") { InFlight = true, UtilitySymbol = "utility-decoy" },
+                 new("grenade:2", "Smoke", 56.123456, 43.987654, null, null, false, "smoke")])
+            });
+            check(renderer.HasAttribute(radar, "data-radar-x", "10.123456789") && renderer.HasAttribute(radar, "data-radar-y", "23.987654321")
+                && renderer.HasAttribute(radar, "transform", "translate(56.123456 43.987654)")
+                && renderer.HasAttribute(radar, "href", "assets/icons/hud-ui.svg#utility-decoy"),
+                "flight targets and stationary effects retain fractional precision with decoy artwork");
             await renderer.Render(radar, new() { [nameof(Radar.View)] = new RadarView("Relative positions", null, [new("one", "1", 50, 50, 0, TeamSide.CounterTerrorists, false, "player")]) });
             check(!renderer.HasElement(radar, "svg") && renderer.HasMarkup(radar, "Radar unavailable"), "an unavailable map renders one compact exceptional indicator and no substitute grid or relative markers");
 

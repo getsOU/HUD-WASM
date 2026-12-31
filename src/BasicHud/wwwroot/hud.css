@@ -2737,10 +2737,16 @@ textarea {
   --radar-side: #5ab8f4;
 }
 
-/* Preserve the original projectile motion; player motion uses its own compositor layer. */
-.radar-marker.player,
-.radar-marker.grenade {
-  transition: transform 50ms linear;
+.radar-marker[data-radar-x] {
+  will-change: transform;
+}
+
+.radar-utility {
+  fill: none;
+  stroke: var(--radar-side, #ddd);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .radar-marker.t {

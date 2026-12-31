@@ -23,6 +23,21 @@ baseline.game.players[5].health = 5;
 const moved = structuredClone(baseline);
 moved.game.players[0].position.x += 200;
 moved.game.observedPlayer = structuredClone(moved.game.players[0]);
+const airborne = structuredClone(moved);
+airborne.game.grenades = ['highExplosive', 'flashbang', 'smoke', 'decoy', 'molotov', 'incendiary'].map((type, i) => ({
+  id: String(100 + i), type, ownerSteamId: moved.game.players[i].steamId,
+  position: { x: -1800.125 + i * 450, y: -500.5, z: 50 }, velocity: { x: 30, y: -50, z: 90 },
+  lifetimeSeconds: .2, effectTimeSeconds: null, flames: []
+}));
+airborne.game.bomb = { state: 'dropped', playerSteamId: null, position: { x: -800, y: -1000, z: 0 }, secondsRemaining: null };
+const flying = structuredClone(airborne);
+for (const object of [flying.game.bomb, ...flying.game.grenades]) {
+  object.position.x += 40.125;
+  object.position.y -= 30.25;
+}
+const deployed = structuredClone(flying);
+deployed.game.grenades = [{ ...flying.game.grenades[2], effectTimeSeconds: .1 }];
+deployed.game.bomb = { state: 'carried', playerSteamId: moved.game.players[5].steamId, position: null, secondsRemaining: null };
 const shot = structuredClone(moved);
 shot.game.players[0].weapons[0].ammoClip = 17;
 shot.game.observedPlayer = structuredClone(shot.game.players[0]);
@@ -111,7 +126,7 @@ delayedOnlyStart.managedMatch.startsAt = null;
 const unknownStart = structuredClone(scheduledStart);
 unknownStart.managedMatch.startsAt = null;
 await writeFile(fixture, JSON.stringify({ schemaVersion: 1, intervalMilliseconds: 5000, loop: false,
-  snapshots: [...Array(100).fill(baseline), moved, shot, hurt, dead, earlyAward, roundOver, pausedOver, nextFreeze, pausedFreeze, nextLive, finalAward, finalHeartbeat, finalUpdate, competitionBranding,
+  snapshots: [...Array(100).fill(baseline), moved, airborne, flying, deployed, shot, hurt, dead, earlyAward, roundOver, pausedOver, nextFreeze, pausedFreeze, nextLive, finalAward, finalHeartbeat, finalUpdate, competitionBranding,
     scheduledStart, delayedStart, laterStart, clearedStart, delayedOnlyStart, unknownStart, competitionBranding] }));
 
 const host = spawn('dotnet', [sdkTool, 'dev', packagePath, '--port', '0', '--fixture', fixture], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -210,6 +225,26 @@ try {
   await until(async () => await radar() !== beforeRadar);
   assert.deepEqual(await cards(), beforeCards);
   console.log('PASS v3 pose changes move radar without changing player cards');
+  await command({ kind: 'step' });
+  const targets = '.radar-marker[data-radar-x]';
+  await hud.waitForFunction(selector => document.querySelectorAll(selector).length === 7, targets);
+  const objects = await hud.locator(targets).elementHandles();
+  const previousX = await objects[0].getAttribute('data-radar-x');
+  await hud.waitForFunction(() => document.querySelector('.radar-utility')?.getBBox().width > 0);
+  assert.equal(await hud.locator('.radar-marker.grenade image').count(), 5);
+  await command({ kind: 'step' });
+  await hud.waitForFunction(({ selector, x }) => document.querySelector(selector)?.dataset.radarX !== x,
+    { selector: targets, x: previousX });
+  await hud.waitForFunction(nodes => nodes.every(node => {
+    if (!node.isConnected) throw Error('continuous motion replaced an SVG marker');
+    const m = node.ownerSVGElement.getScreenCTM().inverse().multiply(node.getScreenCTM());
+    return Math.abs(m.e - Number(node.dataset.radarX)) < .0001 && Math.abs(m.f - Number(node.dataset.radarY)) < .0001;
+  }), objects);
+  await hud.locator('.radar-widget').screenshot({ path: path.join(scratch, 'radar-utility.png') });
+  await command({ kind: 'step' });
+  await hud.waitForFunction(() => document.querySelector('.radar-marker.smoke[transform]') && document.querySelector('.radar-player.carrier'));
+  assert.equal(await hud.locator(targets).count(), 0, 'pickup, disappearance and deployment discard all flight targets');
+  console.log('PASS C4 and all six utility types retain SVG identity and land at the supplied position');
   await command({ kind: 'step' });
   await hud.waitForFunction(() => document.querySelector('.observed .ammo')?.textContent.includes('17'));
   assert.deepEqual(await cards(), beforeCards);

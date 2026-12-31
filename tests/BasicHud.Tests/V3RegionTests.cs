@@ -140,5 +140,16 @@ internal static class V3RegionTests
         var seriesPause = Frame(source with { Revision = 20, Game = source.Game with { Countdown = new(CountdownPhase.Paused, 89) } });
         check(Same(seriesLive, seriesTick, HudArea.Series) && !Same(seriesTick, seriesPause, HudArea.Series) && !seriesPause.Game!.IsCompatibilitySnapshotCreated,
             "map series observes countdown phase changes without refreshing each clock tick or materializing a compatibility snapshot");
+        var thrown = new GrenadeState("one", GrenadeKind.Smoke, "same", new(5, 6, 7), null, .3, null);
+        var objects = source.Game with { Bomb = new(BombStatus.Dropped, null, new(1, 2, 3), null), Grenades = [thrown] };
+        var initial = Frame(source with { Revision = 21, Game = objects });
+        var flight = Frame(source with { Revision = 22, Game = objects with { Grenades = [thrown with { Position = new(5.0001, 6, 7) }] } });
+        var drop = Frame(source with { Revision = 23, Game = objects with { Bomb = objects.Bomb! with { Position = new(1, 2.0001, 3) } } });
+        var tick = Frame(source with { Revision = 24, Game = objects with { Bomb = objects.Bomb! with { SecondsRemaining = 20 } } });
+        check(!Same(initial, flight, HudArea.Radar) && !Same(initial, drop, HudArea.Radar) && Same(initial, tick, HudArea.Radar),
+            "fractional utility and C4 movements invalidate the radar independently of the bomb clock");
+        var carrier = p2 with { Weapons = [new("bomb", "weapon_c4", WeaponCategory.Bomb, WeaponStatus.Holstered, null, null, null, null)] };
+        var inventory = Frame(source with { Revision = 25, Game = source.Game with { Players = [p1, carrier] } });
+        check(!Same(seriesLive, inventory, HudArea.Radar), "inventory-only C4 pickup invalidates the radar");
     }
 }

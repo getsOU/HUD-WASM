@@ -141,13 +141,17 @@ public sealed class HudRegionSelection(HudSessionSnapshot<HudOptions> frame, obj
                 break;
             case HudArea.Radar:
                 values.Add(info?.Map); values.Add(info?.RoundNumber); values.Add(info?.RoundPhase); values.Add(info?.Phase);
-                values.Add(info?.Mode);
-                values.Add(graph?.Roster); values.Add(graph?.Radar); values.Add(graph?.Clock?.Bomb); values.Add(info?.RoundBomb);
+                values.Add(info?.Mode); values.Add(graph?.Freshness);
+                values.Add(graph?.Roster); values.Add(graph?.Radar); values.Add(info?.RoundBomb);
+                var bomb = graph?.Clock?.Bomb;
+                values.Add(bomb?.State); values.Add(bomb?.PlayerSteamId); values.Add(bomb?.Position);
+                values.Add(graph?.Clock?.Countdown?.Phase is CountdownPhase.FreezeTime or CountdownPhase.Warmup);
                 if (graph is not null)
                 {
                     foreach (var player in graph.Players.OrderBy(player => player.Key, StringComparer.Ordinal))
                     {
                         values.Add(player.Key); values.Add(player.Value.Identity); values.Add(player.Value.Vitals); values.Add(player.Value.Pose);
+                        values.Add(player.Value.Equipment.Weapons is { IsDefault: false } weapons && weapons.Any(w => w.Type == WeaponCategory.Bomb));
                     }
                     if (graph.Radar is { Players.IsDefault: false } radar)
                         foreach (var key in radar.Players) values.Add(graph.GetRadarPlayer(key));

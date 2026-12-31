@@ -170,6 +170,72 @@ try{
         assert(Math.abs(result.endpoint.x-result.latest.x)<.0002&&Math.abs(result.endpoint.y-result.latest.y)<.0002,'settled endpoint retains the supplied coordinates');
         report.cadence.push(result);
     }
+    // Both SVG objects use viewBox units. Exercise a separate, faster player clock
+    // and unchanged snapshots without restarting the current object segment.
+    const objects=await page.evaluate(async html=>{
+        const clock=window.radarClock,widget=document.querySelector('.radar-widget');
+        const settle=async()=>{await Promise.resolve();await Promise.resolve();};
+        const tick=time=>{
+            clock.now=time;
+            const callbacks=[...clock.frames.values()];clock.frames.clear();
+            if(callbacks.length>1)throw Error('more than one radar frame loop');
+            callbacks.forEach(callback=>callback(time));
+        };
+        const svg=`<svg viewBox="0 0 100 100">
+            <g class="radar-marker grenade" data-radar-x="20" data-radar-y="30"><circle r="2"/></g>
+            <g class="radar-marker bomb" data-radar-x="20" data-radar-y="30"><foreignObject x="-2" y="-2" width="4" height="4"><div xmlns="http://www.w3.org/1999/xhtml">B</div></foreignObject></g>
+            <g class="radar-marker smoke" transform="translate(40.12345 60)"><circle r="4"/></g>
+        </svg>`;
+        const read=node=>{
+            const m=node.ownerSVGElement.getScreenCTM().inverse().multiply(node.getScreenCTM());
+            return [m.e,m.f];
+        };
+        const move=(node,x,y)=>{node.dataset.radarX=x;node.dataset.radarY=y;};
+        const results=[];
+        for(const [hz,refresh] of [[20,120],[30,60],[30,144],[60,120],[100,240]]){
+            clock.now=0;widget.innerHTML=svg+html;widget.dataset.radarSample='initial';await settle();
+            const [grenade,bomb,smoke]=widget.querySelectorAll('g'),player=widget.querySelector('.radar-player');
+            const events=[];
+            for(let i=1;i<=12;i++)events.push({time:i*1000/hz,i});
+            for(let i=1;i<12*refresh/hz+8;i++)events.push({time:i*1000/refresh});
+            events.sort((a,b)=>a.time-b.time||Number(Boolean(b.i))-Number(Boolean(a.i)));
+            let last=20,latest=20,maxError=0;
+            for(const {time,i} of events){
+                clock.now=time;
+                if(i){
+                    latest=20+time*.00371;
+                    for(const node of [grenade,bomb])move(node,latest,30+time*.00412);
+                    await settle();
+                }else{
+                    widget.dataset.radarSample=String(time);player.dataset.radarX=20+time*.0001;
+                    await settle();tick(time);
+                    const [x,y]=read(grenade),[bx,by]=read(bomb);
+                    const elapsed=Math.max(0,Math.min(12000/hz,time-1000/hz));
+                    maxError=Math.max(maxError,Math.abs(x-20-elapsed*.00371),Math.abs(y-30-elapsed*.00412),
+                        Math.abs(bx-x),Math.abs(by-y),Math.abs(read(smoke)[0]-40.12345));
+                    if(x>latest+.0001||x<last-.0001)throw Error('object overshoot or reverse motion');
+                    last=x;
+                }
+            }
+            tick(clock.now+200);
+            results.push({hz,refresh,maxError,pending:clock.frames.size});
+        }
+        clock.now+=200;widget.innerHTML=svg;await settle();
+        const [grenade,bomb]=widget.querySelectorAll('g');
+        clock.now+=30;move(grenade,60,30);move(bomb,40,30);await settle();
+        tick(clock.now+10);const first=read(grenade)[0];
+        move(grenade,50,30);bomb.remove();await settle();tick(clock.now);
+        const bounce=read(grenade)[0];tick(clock.now+5);const returning=read(grenade)[0];
+        clock.now+=200;move(grenade,80,30);await settle();const gap=read(grenade)[0];
+        clock.now+=16;move(grenade,85,30);await settle();
+        const moving=clock.frames.size;grenade.remove();await settle();
+        return {results,first,bounce,returning,gap,moving,pending:clock.frames.size};
+    },marker());
+    assert(objects.results.every(r=>r.maxError<.0001&&r.pending===0),'SVG flight cadence and endpoints: '+JSON.stringify(objects));
+    assert(Math.abs(objects.first-100/3)<.0001&&Math.abs(objects.bounce-60)<.0001&&Math.abs(objects.returning-55)<.0001,
+        'early ricochet passes through the confirmed contact point');
+    assert(Math.abs(objects.gap-80)<.0001&&objects.moving===1&&objects.pending===0,'object gaps cut and removal cancels the last frame');
+    report.objects=objects;
     // Missing samples and keyed discontinuities must snap instead of replaying old
     // trajectories. A removed radar must release its frame callbacks.
     const cuts=await page.evaluate(async html=>{
@@ -194,7 +260,15 @@ try{
     await page.waitForFunction(()=>{const widget=document.querySelector('.radar-widget'),s=getComputedStyle(widget),m=new DOMMatrix(getComputedStyle(widget.querySelector('.radar-player')).transform);return Math.abs(m.m41/parseFloat(s.width)*100-60)<.0002&&Math.abs(m.m42/parseFloat(s.height)*100-20)<.0002;},{},{polling:10});
     assert(await page.evaluate(()=>{const widget=document.querySelector('.radar-widget'),r=widget.getBoundingClientRect(),p=widget.querySelector('.radar-player').getBoundingClientRect();return Math.abs(p.x-r.x-r.width*.6)<.03&&Math.abs(p.y-r.y-r.height*.2)<.03;}),'ancestor scaling retains the correct screen point within DOM rectangle precision');
     assert.equal(await page.evaluate(()=>window.radarClock.frames.size),0,'resize and an ancestor scale preserve normalized coordinates without an idle frame loop');
+    // Let the browser deliver the media change (including the controller reset)
+    // before advancing the synthetic display clock for the next scenario.
+    await page.evaluate(()=>{
+        matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',event=>{
+            window.motionRestored=!event.matches;
+        },{once:true});
+    });
     await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.waitForFunction(()=>window.motionRestored,{},{polling:10});
     const visibility=await page.evaluate(async()=>{
         const clock=window.radarClock,widget=document.querySelector('.radar-widget'),root=widget.querySelector('.radar-player');
         const settle=async()=>{await Promise.resolve();await Promise.resolve();};
@@ -205,8 +279,8 @@ try{
         const r=widget.getBoundingClientRect(),p=root.getBoundingClientRect();delete document.hidden;
         return {moving,pending:clock.frames.size,x:(p.x-r.x)/r.width*100};
     });
-    assert(visibility.moving&&visibility.pending===0&&Math.abs(visibility.x-70)<.005,'hidden/resumed outputs discard old motion and display the latest supplied point');
+    assert(visibility.moving&&visibility.pending===0&&Math.abs(visibility.x-70)<.005,'hidden/resumed outputs discard old motion and display the latest supplied point: '+JSON.stringify(visibility));
     await context.close();assert.deepEqual(errors,[]);
     await writeFile(path.join(out,'result.json'),JSON.stringify({...report,passed:true},null,2));
-    console.log('PASS actual glyph rasterization, subpixels, 30/60/100 Hz input, 30/60/120/144 Hz display, bounded latency, cuts, idle cleanup and reduced motion: '+out);
+    console.log('PASS player rasterization, SVG utility and C4, 20–100 Hz input, 30–240 Hz display, ricochets, cuts, idle cleanup and reduced motion: '+out);
 }finally{await browser.close();}

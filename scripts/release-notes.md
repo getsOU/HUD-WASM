@@ -1,6 +1,5 @@
-# 0.5.5
+# 0.5.6
 
-- Update all 13 radars with plain SVG minimaps by setpos.gg, including Cobblestone. Keep the HUD palette, original line widths, cover shading and stairs.
-- Show both floors of Nuke and Vertigo at once. Align the floors vertically and place each player, bomb and utility effect on the correct level, even when the observer switches players.
-- Show Train as a single full-size radar and keep only the current version of Ancient.
-- Fit every radar below the map series in portrait view and add automated checks for map artwork, floor alignment and marker positions.
+- Smooth radar movement for thrown utility and dropped C4 using the timing of each object's position updates.
+- Keep ricochets precise and stop movement on deployment, pickup, floor changes and interrupted feeds.
+- Show decoys and projectiles without team artwork using the HUD's local utility icons.

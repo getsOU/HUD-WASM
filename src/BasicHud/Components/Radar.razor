@@ -10,7 +10,10 @@
         @foreach (var site in View.Sites ?? []) { <foreignObject x="@F(site.X * 100 - 3)" y="@F(site.Y * 100 - 3)" width="6" height="6"><div class="radar-site" xmlns="http://www.w3.org/1999/xhtml">@site.Label</div></foreignObject> }
         @foreach (var marker in View.Markers.Where(marker => marker.Kind != "player"))
         {
-            <g class="radar-marker @PlayerPresentation.SideClass(marker.Side) @marker.Kind @marker.Elevation @(marker.Observed ? "is-observed" : "")" style="transform:translate(@F(marker.X)px,@F(marker.Y)px)" @key="(marker.Key, marker.MotionKey)">
+            <g class="radar-marker @PlayerPresentation.SideClass(marker.Side) @marker.Kind @marker.Elevation @(marker.Observed ? "is-observed" : "")"
+               @key="(marker.Key, marker.MotionKey)"
+               data-radar-x="@(marker.InFlight ? Coordinate(marker.X) : null)" data-radar-y="@(marker.InFlight ? Coordinate(marker.Y) : null)"
+               transform="@(marker.InFlight ? null : $"translate({Coordinate(marker.X)} {Coordinate(marker.Y)})")">
                 <title>@marker.Label @(marker.Dead ? "dead" : "") @(marker.Observed ? "observed" : "") @(marker.BombCarrier ? "bomb carrier" : "") @(marker.Flashed ? "flashed" : "")</title>
                 @if (marker.Kind == "flash")
                 {
@@ -23,6 +26,14 @@
                 else if (marker.Image is { } projectile)
                 {
                     <image href="@projectile" x="-2" y="-2" width="4" height="4" />
+                }
+                else if (marker.UtilitySymbol is { } symbol)
+                {
+                    <use href="@($"assets/icons/hud-ui.svg#{symbol}")" class="radar-utility" x="-2" y="-2" width="4" height="4" />
+                }
+                else if (marker.Kind == "grenade")
+                {
+                    <circle class="unknown-projectile" r="1" />
                 }
                 else if (marker.Kind is "bomb" or "bomb-defused")
                 {
@@ -50,6 +61,16 @@
 @code {
     [Parameter] public RadarView View { get; set; } = new("Relative world positions · no map", null, []);
     [Parameter] public EventCallback<string> OverviewFailed { get; set; }
+    private RadarView? previous;
+    protected override bool ShouldRender()
+    {
+        // The effect clock can tick without changing a single visible marker.
+        return previous is null || previous.SampleKey != View.SampleKey || previous.Label != View.Label ||
+            previous.Overview != View.Overview || previous.Buyzones != View.Buyzones || previous.IsBoltobserv != View.IsBoltobserv ||
+            !previous.Markers.SequenceEqual(View.Markers) || !(previous.Sites ?? []).SequenceEqual(View.Sites ?? []);
+    }
+    protected override void OnAfterRender(bool firstRender) => previous = View;
+    private static string Coordinate(double value) => value.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
     private static string F(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
     private static string DigitId(string label) => label.Length == 1 && label[0] is >= '0' and <= '9' ? $"digit-{label}" : "digit-unknown";
 }

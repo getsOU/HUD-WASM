@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.6 - 2026-12-31
+
+- Smooth radar movement for thrown utility and dropped C4 using the timing of each object's position updates.
+- Keep ricochets precise and stop movement on deployment, pickup, floor changes and interrupted feeds.
+- Show decoys and projectiles without team artwork using the HUD's local utility icons.
+
 ## 0.5.5 - 2026-12-31
 
 - Update all 13 radars with plain SVG minimaps by setpos.gg, including Cobblestone. Keep the HUD palette, original line widths, cover shading and stairs.
