@@ -100,6 +100,12 @@ competitionBranding.managedMatch = {
       { id: 'a-repeat', name: 'Demo A again', image: '/cast-media/sponsor-a.png' }
     ] }
 };
+competitionBranding.managedMatch.presentationResult = {
+  matchId: 'preview-match', map: 'de_nuke',
+  teamA: { ...competitionBranding.managedMatch.teamA, name: 'Northstar', shortName: 'NTH' },
+  teamB: { ...competitionBranding.managedMatch.teamB, name: 'Ember', shortName: 'EMB' },
+  scoreA: 13, scoreB: 7, competition: 'Demo League', completedAt: '2026-11-06T14:00:00Z'
+};
 competitionBranding.game.killFeed = [{ id: 1, connectionId: '00000000-0000-0000-0000-000000000001', epoch: 1, gameTimeSeconds: 120,
   killer: { entityIndex: 1, steamId: baseline.game.players[0].steamId, name: 'Preview CT 1', side: 'counterTerrorists' },
   victim: { entityIndex: 6, steamId: baseline.game.players[5].steamId, name: 'Preview T 1', side: 'terrorists' },
@@ -125,9 +131,20 @@ const delayedOnlyStart = structuredClone(laterStart);
 delayedOnlyStart.managedMatch.startsAt = null;
 const unknownStart = structuredClone(scheduledStart);
 unknownStart.managedMatch.startsAt = null;
+const nextWarmup = structuredClone(competitionBranding);
+nextWarmup.game.map = 'de_inferno';
+nextWarmup.game.phase = 'warmup';
+nextWarmup.managedMatch.competition.name = 'Next competition';
+const corrected = structuredClone(nextWarmup);
+corrected.game = null;
+corrected.freshness = 'waiting';
+corrected.receivedAt = null;
+Object.assign(corrected.managedMatch.presentationResult, { scoreA: 7, scoreB: 13, competition: null });
+const released = structuredClone(corrected);
+released.managedMatch.presentationResult = null;
 await writeFile(fixture, JSON.stringify({ schemaVersion: 1, intervalMilliseconds: 5000, loop: false,
   snapshots: [...Array(100).fill(baseline), moved, airborne, flying, deployed, shot, hurt, dead, earlyAward, roundOver, pausedOver, nextFreeze, pausedFreeze, nextLive, finalAward, finalHeartbeat, finalUpdate, competitionBranding,
-    scheduledStart, delayedStart, laterStart, clearedStart, delayedOnlyStart, unknownStart, competitionBranding] }));
+    scheduledStart, delayedStart, laterStart, clearedStart, delayedOnlyStart, unknownStart, competitionBranding, nextWarmup, corrected, released, competitionBranding] }));
 
 const host = spawn('dotnet', [sdkTool, 'dev', packagePath, '--port', '0', '--fixture', fixture], { stdio: ['ignore', 'pipe', 'pipe'] });
 let browser;
@@ -702,6 +719,35 @@ try {
   assert.deepEqual(errors, []);
   await page.screenshot({ path: path.join(scratch, 'live-1920x1080.png') });
   console.log('PASS actions reset on reconnect, one active transport, no legacy streams or options polling');
+
+  await command({ kind: 'view', route: 'views/postmatch' });
+  await hud.waitForURL(new URL('views/postmatch', output).href);
+  const result = hud.locator('.postmatch-scene');
+  await result.waitFor();
+  await hud.locator('.live-competition-logo').waitFor();
+  assert.equal(await result.locator('.recording-map').innerText(), 'NUKE');
+  assert.deepEqual(await result.locator('.duel-team h2').allTextContents(), ['Northstar', 'Ember']);
+  assert.equal(await result.locator('.duel-score strong').textContent(), '13 : 7');
+  assert.equal(await result.locator('.duel-score small').textContent(), '2026-11-06 15:00');
+  assert.equal(await result.locator('.duel-team:has(.map-winner) h2').textContent(), 'Northstar');
+  assert.equal(await result.locator('.statistics-table, .map-series').count(), 0);
+  await page.screenshot({ path: path.join(scratch, 'postmatch-1920x1080.png') });
+  const held = await result.textContent();
+  await command({ kind: 'step' });
+  await hud.locator('.live-branding').waitFor({ state: 'detached' });
+  assert.equal(await result.textContent(), held, 'next warmup cannot overwrite a held result');
+  await command({ kind: 'step' });
+  await result.locator('.duel-team:has(.map-winner) h2').getByText('Ember', { exact: true }).waitFor();
+  assert.equal(await result.locator('.duel-score strong').textContent(), '7 : 13');
+  assert.equal(await result.locator('.recording-kicker').textContent(), '');
+  assert.equal(await result.locator('.map-winner').count(), 1);
+  await command({ kind: 'step' });
+  await hud.locator('.viewport').waitFor({ state: 'detached' });
+  await command({ kind: 'step' });
+  await result.waitFor();
+  assert.equal(await result.textContent(), held);
+  assert.deepEqual(errors, []);
+  console.log('PASS saved map results survive warmup, update without GSI, clear completely and return on a new result');
 } finally {
   if (origin && controlPage) {
     try { await controlPage.request.post(new URL('__dev/command', origin).href, { headers: { 'X-SOU-DEV': '1' }, data: { kind: 'stop' }, timeout: 2000 }); }

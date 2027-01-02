@@ -259,7 +259,53 @@
         flex-wrap: nowrap;
     }
 }
-.postmatch-scene,
+.broadcast-scene.postmatch-scene {
+    .scene-body {
+        justify-content: center;
+    }
+    .match-duel {
+        padding: 3em 1em;
+    }
+    .duel-team {
+        position: relative;
+        padding-bottom: 2em;
+    }
+    .duel-logo {
+        width: 7em;
+        height: 7em;
+    }
+    .monogram.duel-logo {
+        width: 1.75em;
+        height: 1.75em;
+        font-size: 4em;
+        color: var(--ct);
+        background: #8097bf24;
+    }
+    .duel-team h2 {
+        margin: 0.35em 0 0;
+        font-size: 2.4em;
+        color: white;
+        line-height: 1.1;
+    }
+    .duel-team .map-winner {
+        position: absolute;
+        inset: auto 0 0;
+        color: var(--t);
+        letter-spacing: 0.16em;
+        font-size: 1.1em;
+        font-weight: 600;
+    }
+    .duel-score strong {
+        font-size: 6em;
+        letter-spacing: 0;
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+    .duel-score > span,
+    .duel-score small {
+        font-size: 1.1em;
+    }
+}
 .veto-scene {
     .match-duel {
         padding: 0.4em 1em;
@@ -277,16 +323,6 @@
     }
     .duel-score strong {
         font-size: 2em;
-    }
-    .scene-body > h3 {
-        margin: 0;
-        font-size: 0.85em;
-    }
-    .series-winner {
-        padding: 0;
-    }
-    .statistics-table {
-        font-size: 0.6em;
     }
 }
 .veto-scene .veto-timeline {

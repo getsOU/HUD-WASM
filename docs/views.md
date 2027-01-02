@@ -10,7 +10,7 @@ Select the installed HUD and the desired **Ansicht** in sOU, then use **OBS-Adre
 | Lineups | `views/lineups` | Actual metadata-bound team rosters and local portraits, with matching live values where available. |
 | Map veto | `views/veto` | Explicit ordered picks/bans/decider, acting team only when assigned, stored map order/status/results. |
 | Break | `views/break` | Operator scene title/subtitle, teams/series and explicit planned start. |
-| Results | `views/postmatch` | Managed series score, verified winner where supportable, stored map results and available player statistics. |
+| Results | `views/postmatch` | Saved map, teams, score, competition and local completion time from `ManagedMatch.PresentationResult`. The output is transparent when no result is set. Live player statistics remain in Statistics. |
 | Statistics | `views/statistics` | Full player table with K/D/A/MVP/score, round damage/kills, full team economy summaries, recorded ADR/HS and honest coverage, plus all supplied numbered round results regardless of the live phase. |
 | Spotlight | `views/spotlight` | Selected public player/team/match references, portrait and available matching live statistics; operator headline/subline. |
 | Roster left | `views/roster-left` | Playercams and portraits for the team on the left of the HUD scoreboard. |

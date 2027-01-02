@@ -1,11 +1,30 @@
 {
   "id": "sou-basic-wasm",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "name": "sOU Default HUD",
   "infoUrl": "https://github.com/getsOU/HUD-WASM",
-  "outlineColors": {
-    "ct": "#B6DEF5",
-    "t": "#EEE1A0"
+  "gameColors": {
+    "outlines": { "ct": "#B6DEF5", "t": "#EEE1A0" },
+    "smokes": { "ct": "#B6DEF5", "t": "#EEE1A0" },
+    "trails": { "ct": "#B6DEF5", "t": "#EEE1A0" },
+    "teamLabels": {
+      "name": { "ct": "#B6DEF5", "t": "#EEE1A0" },
+      "health": {
+        "default": "#FFFFFF",
+        "thresholds": [
+          { "maxHp": 25, "color": "#FF5656" },
+          { "maxHp": 50, "color": "#FFAE42" }
+        ]
+      },
+      "arrow": { "ct": "#B6DEF5", "t": "#EEE1A0" },
+      "money": "#D4EDB2",
+      "weapon": "#FFFFFF",
+      "grenades": { "ct": "#B6DEF5", "t": "#EEE1A0" },
+      "bomb": "#FFFFFF",
+      "defuseKit": "#FFFFFF",
+      "voice": { "ct": "#B6DEF5", "t": "#EEE1A0" },
+      "defusing": "#D4EDB2"
+    }
   },
   "apiVersion": 3,
   "runtime": "blazor-wasm",
@@ -76,9 +95,9 @@
       "route": "views/roster-right"
     }
   ],
-  "releaseNotes": "- Smooth radar movement for thrown utility and dropped C4 using the timing of each object's position updates.\n- Keep ricochets precise and stop movement on deployment, pickup, floor changes and interrupted feeds.\n- Show decoys and projectiles without team artwork using the HUD's local utility icons.",
+  "releaseNotes": "- Keep the final map score, teams and logos on screen through warmup and reconnects until the operator clears the result.\n- Highlight the map winner and show the competition and local finish time. Keep live player stats in the Statistics view.\n- Match CS2 outlines, smoke, grenade trails and player labels to the HUD palette. Show HP in orange at 50 or below and red at 25 or below.\n- Update the sOU HUD SDK, Blazor adapter, live contracts and packaging tool to 0.3.1.",
   "formatVersion": 2,
-  "sdkVersion": "0.3.0",
+  "sdkVersion": "0.3.1",
   "requirements": {
     "requiredFeatures": [
       "host.compatibility.v1",

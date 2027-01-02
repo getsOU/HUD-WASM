@@ -71,19 +71,6 @@ public sealed record BroadcastContext(LiveSnapshot? Snapshot, HudPanelState? Pan
     public MatchStartView MatchStart => new(Match?.StartsAt, Match?.DelayedStartsAt);
     public string StartCountdown => MatchStart.Countdown(Now);
     public string Competition => Match?.Competition is { } competition ? string.Join(" · ", new[] { competition.Name, competition.SeasonName }.Concat(competition.Sections.Select(section => section.Name)).Where(value => !string.IsNullOrWhiteSpace(value))) : "";
-    public string? SeriesWinner
-    {
-        get
-        {
-            if (Match is not { } match || match.BestOf is not (1 or 3 or 5 or 7 or 9)) return null;
-            var target = match.BestOf / 2 + 1;
-            var completed = match.Maps.Where(map => map.Status == MapResultStatus.Completed).ToArray();
-            var a = completed.Count(map => map.WinnerTeamId == match.TeamA.Id);
-            var b = completed.Count(map => map.WinnerTeamId == match.TeamB.Id);
-            if (a != match.TeamA.SeriesWins || b != match.TeamB.SeriesWins) return null;
-            return a == target && b < target ? match.TeamA.Name : b == target && a < target ? match.TeamB.Name : null;
-        }
-    }
     public static bool Reliable(TeamSideResolution? resolution) => resolution?.Status is TeamRecognitionStatus.Recognized or TeamRecognitionStatus.Inferred or TeamRecognitionStatus.Manual;
     public static string Number(int? value) => value?.ToString(CultureInfo.InvariantCulture) ?? "—";
     public static string Decimal(double? value) => value is { } number && double.IsFinite(number) ? number.ToString("0.0", CultureInfo.InvariantCulture) : "—";

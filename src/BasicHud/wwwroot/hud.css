@@ -3506,20 +3506,6 @@ textarea {
   flex-wrap: wrap;
 }
 
-.series-winner {
-  display: flex;
-  gap: 1em;
-  align-items: center;
-  justify-content: center;
-  padding: 0.8em;
-  color: #adc9ac;
-  font-size: 0.8em;
-}
-
-.series-winner strong {
-  font-size: 1.4em;
-}
-
 .spotlight-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -6081,40 +6067,68 @@ textarea {
   flex-wrap: nowrap;
 }
 
-.postmatch-scene .match-duel,
+.broadcast-scene.postmatch-scene .scene-body {
+  justify-content: center;
+}
+.broadcast-scene.postmatch-scene .match-duel {
+  padding: 3em 1em;
+}
+.broadcast-scene.postmatch-scene .duel-team {
+  position: relative;
+  padding-bottom: 2em;
+}
+.broadcast-scene.postmatch-scene .duel-logo {
+  width: 7em;
+  height: 7em;
+}
+.broadcast-scene.postmatch-scene .monogram.duel-logo {
+  width: 1.75em;
+  height: 1.75em;
+  font-size: 4em;
+  color: var(--ct);
+  background: rgba(128, 151, 191, 0.1411764706);
+}
+.broadcast-scene.postmatch-scene .duel-team h2 {
+  margin: 0.35em 0 0;
+  font-size: 2.4em;
+  color: white;
+  line-height: 1.1;
+}
+.broadcast-scene.postmatch-scene .duel-team .map-winner {
+  position: absolute;
+  inset: auto 0 0;
+  color: var(--t);
+  letter-spacing: 0.16em;
+  font-size: 1.1em;
+  font-weight: 600;
+}
+.broadcast-scene.postmatch-scene .duel-score strong {
+  font-size: 6em;
+  letter-spacing: 0;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.broadcast-scene.postmatch-scene .duel-score > span,
+.broadcast-scene.postmatch-scene .duel-score small {
+  font-size: 1.1em;
+}
+
 .veto-scene .match-duel {
   padding: 0.4em 1em;
 }
-.postmatch-scene .duel-logo,
 .veto-scene .duel-logo {
   width: 2em;
   height: 2em;
 }
-.postmatch-scene .duel-team h2,
 .veto-scene .duel-team h2 {
   margin: 0.2em 0;
   font-size: 1.25em;
 }
-.postmatch-scene .duel-score,
 .veto-scene .duel-score {
   gap: 0.2em;
 }
-.postmatch-scene .duel-score strong,
 .veto-scene .duel-score strong {
   font-size: 2em;
-}
-.postmatch-scene .scene-body > h3,
-.veto-scene .scene-body > h3 {
-  margin: 0;
-  font-size: 0.85em;
-}
-.postmatch-scene .series-winner,
-.veto-scene .series-winner {
-  padding: 0;
-}
-.postmatch-scene .statistics-table,
-.veto-scene .statistics-table {
-  font-size: 0.6em;
 }
 
 .veto-scene .veto-timeline {

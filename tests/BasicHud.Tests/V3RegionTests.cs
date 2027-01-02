@@ -151,5 +151,17 @@ internal static class V3RegionTests
         var carrier = p2 with { Weapons = [new("bomb", "weapon_c4", WeaponCategory.Bomb, WeaponStatus.Holstered, null, null, null, null)] };
         var inventory = Frame(source with { Revision = 25, Game = source.Game with { Players = [p1, carrier] } });
         check(!Same(seriesLive, inventory, HudArea.Radar), "inventory-only C4 pickup invalidates the radar");
+
+        var result = new PresentationResult(match.Id, "de_nuke", match.TeamA, match.TeamB, 13, 7, "League", now);
+        var finished = match with { PresentationResult = result };
+        var held = Frame(waitingSource with { Revision = 26, ManagedMatch = finished });
+        var warmup = Frame(source with { Revision = 27, ManagedMatch = finished, Game = source.Game with { Phase = MatchPhase.Warmup } });
+        var revised = Frame(source with { Revision = 28, ManagedMatch = finished with { PresentationResult = result with { ScoreB = 9 } } });
+        var cleared = Frame(source with { Revision = 29, ManagedMatch = match });
+        check(held.Snapshot?.ManagedMatch?.PresentationResult == result && Same(held, warmup, HudArea.Result),
+            "stored results reach a waiting output without GSI and ignore the next map's warmup");
+        check(!Same(held, revised, HudArea.Result) && !Same(revised, cleared, HudArea.Result)
+            && !Same(revised, cleared, HudArea.Shell) && cleared.Snapshot?.ManagedMatch?.PresentationResult is null,
+            "result corrections refresh the score and clearing a result removes the postmatch output");
     }
 }

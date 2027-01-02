@@ -1,5 +1,6 @@
-# 0.5.6
+# 0.5.7
 
-- Smooth radar movement for thrown utility and dropped C4 using the timing of each object's position updates.
-- Keep ricochets precise and stop movement on deployment, pickup, floor changes and interrupted feeds.
-- Show decoys and projectiles without team artwork using the HUD's local utility icons.
+- Keep the final map score, teams and logos on screen through warmup and reconnects until the operator clears the result.
+- Highlight the map winner and show the competition and local finish time. Keep live player stats in the Statistics view.
+- Match CS2 outlines, smoke, grenade trails and player labels to the HUD palette. Show HP in orange at 50 or below and red at 25 or below.
+- Update the sOU HUD SDK, Blazor adapter, live contracts and packaging tool to 0.3.1.

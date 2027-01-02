@@ -12,6 +12,7 @@ const fixture=JSON.parse(await readFile(file,'utf8')),base=fixture.snapshots[0];
 base.managedMatch={id:'warm-demo',name:'Synthetic warm camera test',bestOf:1,
     teamA:{id:'A',name:'Alpha',shortName:'A',logo:null,seriesWins:0},teamB:{id:'B',name:'Bravo',shortName:'B',logo:null,seriesWins:0},
     ct:{side:'counterTerrorists',status:'manual',teamId:'A',teamAScore:0,teamBScore:0},t:{side:'terrorists',status:'manual',teamId:'B',teamAScore:0,teamBScore:0}};
+base.managedMatch.presentationResult={matchId:base.managedMatch.id,map:'de_nuke',teamA:base.managedMatch.teamA,teamB:base.managedMatch.teamB,scoreA:13,scoreB:7,competition:null,completedAt:'2026-11-06T14:00:00Z'};
 base.game.managedMatch=base.managedMatch;base.game.currentPlayer=structuredClone(base.game.players[9]);base.game.observedPlayer=structuredClone(base.game.players[0]);
 const ids=base.game.players.map(p=>p.steamId), cuts=Array.from({length:12},(_,i)=>i%2===0?1:0);
 const cutSnapshots=cuts.map(i=>{const s=structuredClone(base);s.game.observedPlayer=structuredClone(s.game.players[i]);return s;});
@@ -21,7 +22,7 @@ const seekSnapshots=seekSessions.map((sessionId,i)=>{
     const s=structuredClone(base);s.sessionId=sessionId;s.game.roundNumber=[8,1,9][i];
     s.game.roundPhase=i===0?'over':'live';s.game.phase=i===0?'gameOver':'live';return s;
 });
-const newMatch=structuredClone(base);newMatch.managedMatch={...newMatch.managedMatch,id:'new-match',teamA:{...newMatch.managedMatch.teamA,id:'C'},teamB:{...newMatch.managedMatch.teamB,id:'D'},ct:{...newMatch.managedMatch.ct,teamId:'C'},t:{...newMatch.managedMatch.t,teamId:'D'}};newMatch.game.managedMatch=newMatch.managedMatch;
+const newMatch=structuredClone(base);newMatch.managedMatch={...newMatch.managedMatch,id:'new-match',presentationResult:null,teamA:{...newMatch.managedMatch.teamA,id:'C'},teamB:{...newMatch.managedMatch.teamB,id:'D'},ct:{...newMatch.managedMatch.ct,teamId:'C'},t:{...newMatch.managedMatch.t,teamId:'D'}};newMatch.game.managedMatch=newMatch.managedMatch;
 const newMap=structuredClone(newMatch);newMap.game.map='de_inferno';
 fixture.snapshots=[base,...cutSnapshots,absent,structuredClone(base),...seekSnapshots,newMatch,newMap];fixture.intervalMilliseconds=5000;fixture.loop=false;await writeFile(file,JSON.stringify(fixture));
 const localCameras=process.env.SOU_TEST_LOCAL_CAMERAS==='1';

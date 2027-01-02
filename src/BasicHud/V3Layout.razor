@@ -1,6 +1,7 @@
 @inject NavigationManager Navigation
 <SelectedHudRegion Area="HudArea.Shell" Resources="Resources" LowerThirdVisible="LowerThirdVisible"><ChildContent Context="shell">
-    @{ var options = shell.Options; var scene = SceneSelection.Resolve(Navigation.ToBaseRelativePath(Navigation.Uri), options.Scene); }
+    @{ var options = shell.Options; var scene = SceneSelection.Resolve(Navigation.ToBaseRelativePath(Navigation.Uri), options.Scene);
+       if (scene == "postmatch" && shell.Context.Match?.PresentationResult is null) return; }
     <main class="viewport"><div class="hud scene-@scene @(scene == "live-portrait" ? "scene-live" : "") @(options.HorizontalPlayercards && scene != "live-portrait" ? "rosters-horizontal" : "") @(LowerThirdVisible ? "has-lower-third" : "")" aria-label="sOU Default HUD">
     @if (SceneSelection.IsLive(scene))
     {
@@ -24,7 +25,7 @@
     }
     else
     {
-        <SelectedHudRegion Area="HudArea.Presentation" Resources="Resources"><ChildContent Context="state">
+        <SelectedHudRegion Area="@(scene == "postmatch" ? HudArea.Result : HudArea.Presentation)" Resources="Resources"><ChildContent Context="state">
             @switch (scene)
             {
                 case "prematch": <TimedContext Context="state.Context" Milliseconds="250"><ChildContent Context="timed"><PrematchView Context="timed" /></ChildContent></TimedContext> break;
@@ -43,7 +44,7 @@
     <SelectedHudRegion Area="HudArea.Cameras" Resources="Resources"><ChildContent Context="state">
         <PlayerCameraLayer Context="state.Context" Scene="@scene" />
     </ChildContent></SelectedHudRegion>
-    <SelectedHudRegion Area="HudArea.Sponsors" Resources="Resources"><ChildContent Context="state"><LiveBranding Context="state.Context" ShowSponsors="state.Options.ShowSponsors" /></ChildContent></SelectedHudRegion>
+    <SelectedHudRegion Area="HudArea.Sponsors" Resources="Resources"><ChildContent Context="state"><LiveBranding ResultScene="@(scene == "postmatch")" Context="state.Context" ShowSponsors="state.Options.ShowSponsors" /></ChildContent></SelectedHudRegion>
     <SelectedHudRegion Area="HudArea.Production" Resources="Resources" LowerThirdVisible="LowerThirdVisible"><ChildContent Context="state">
         <ProductionLayer Context="state.Context" LowerThirdVisible="LowerThirdVisible" />
     </ChildContent></SelectedHudRegion>

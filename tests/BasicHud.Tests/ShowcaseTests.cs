@@ -24,6 +24,16 @@ static class ShowcaseTests
         HudPanelState State(string json, long revision = 1) => new(revision, JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, JsonElement>>>(json)!);
 
         var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "hud.json")));
+        var colors = manifest.RootElement.GetProperty("gameColors");
+        var labels = colors.GetProperty("teamLabels");
+        var thresholds = labels.GetProperty("health").GetProperty("thresholds");
+        check(!manifest.RootElement.TryGetProperty("outlineColors", out _) &&
+            new[] { "outlines", "smokes", "trails" }.All(key => colors.GetProperty(key).GetProperty("ct").GetString() == "#B6DEF5" &&
+                colors.GetProperty(key).GetProperty("t").GetString() == "#EEE1A0"), "native CS2 effects use the same CT blue and T gold as the HUD");
+        check(labels.GetProperty("health").GetProperty("default").GetString() == "#FFFFFF" &&
+            thresholds[0].GetProperty("maxHp").GetInt32() == 25 && thresholds[0].GetProperty("color").GetString() == "#FF5656" &&
+            thresholds[1].GetProperty("maxHp").GetInt32() == 50 && thresholds[1].GetProperty("color").GetString() == "#FFAE42",
+            "native health labels switch from red through orange to white at the inclusive HP thresholds");
         var routes = manifest.RootElement.GetProperty("subviews").EnumerateArray().Select(item => item.GetProperty("route").GetString()).ToArray();
         check(routes.SequenceEqual(SceneSelection.Names.Skip(1).Select(name => "views/" + name)), "every presentation scene is declared in the shipped manifest");
         check(SceneSelection.Resolve("?preview=live", "statistics") == "statistics" && SceneSelection.Resolve("views/veto?x=1", "break") == "veto", "explicit subviews override the main-output scene selector");
@@ -64,9 +74,6 @@ static class ShowcaseTests
         var duplicateMetadata = new BrowserMetadata { Match = new() { Left = new() { Id = "A", SteamIds = ["1"] }, Right = new() { Id = "B", SteamIds = ["1"] } }, Players = metadata.Players };
         check(MetadataCatalog.Bind(duplicateMetadata, match).Rosters.Values.All(ids => ids.Count == 0), "ambiguous membership is omitted rather than assigned to both teams");
         check(BroadcastContext.Coverage(new(3, 0, 0, 0, false)).Contains("partial", StringComparison.Ordinal), "partial recorded-statistics coverage stays explicit");
-        var completed = match with { TeamA = match.TeamA with { SeriesWins = 2 }, Maps = [new("m1", "One", "one", 1) { Status = MapResultStatus.Completed, WinnerTeamId = "A" }, new("m2", "Two", "two", 2) { Status = MapResultStatus.Completed, WinnerTeamId = "A" }] };
-        var completeContext = Context(game) with { Snapshot = Snapshot(game) with { ManagedMatch = completed } };
-        check(completeContext.SeriesWinner == "Alpha" && (completeContext with { Snapshot = completeContext.Snapshot! with { ManagedMatch = completed with { Maps = [] } } }).SeriesWinner is null, "series winner requires supported rules and matching explicit completed-map wins");
 
         var calibration = State("{\"radar\":{\"overview\":\"/cast-media/map.png\",\"mapName\":\"de_example\",\"minX\":\"0\",\"maxX\":\"100\",\"minY\":\"0\",\"maxY\":\"100\"}}");
         var radar = new RadarProjection();

@@ -9,7 +9,8 @@ namespace BasicHud.Development;
 /// <summary>Local, read-only design fixtures. This file is excluded from Release compilation.</summary>
 internal sealed class PreviewFeed(string scenario, bool delayedStart = false) : IPreviewFeed
 {
-    private static readonly DateTimeOffset PlannedStart = DateTimeOffset.UtcNow.AddMinutes(5);
+    private static readonly DateTimeOffset PreviewStart = DateTimeOffset.UtcNow;
+    private static readonly DateTimeOffset PlannedStart = PreviewStart.AddMinutes(5);
     public event Action<string, PreviewConnectionState>? ConnectionChanged;
 
     public static PreviewFeed? TryCreate(Uri address)
@@ -156,6 +157,10 @@ internal sealed class PreviewFeed(string scenario, bool delayedStart = false) : 
                 new("m1", "Mirage", "de_mirage", MapDecisionKind.Pick, "a", 3, 1), new("m2", "Nuke", "de_nuke", MapDecisionKind.Pick, "b", 4, 2), new("m3", "Dust II", "de_dust2", MapDecisionKind.Decider, null, 5, 3)],
             Competition = new("c1", "Synthetic Championship", "s1", "Season 1", [new("division", "Premier", CompetitionSectionKind.Division)], "Final") { Logo = "/cast-media/preview.svg", Sponsors = [new("sponsor", "Synthetic sponsor", "/cast-media/preview.svg")] }
         };
+        if (scenario == "postmatch")
+        {
+            match = match with { PresentationResult = new(match.Id, "de_nuke", match.TeamA, match.TeamB, 13, 7, match.Competition.Name, PreviewStart) };
+        }
         if (scenario is "waiting" or "prematch" or "lineups") return new(2, Guid.Parse("c6c10c64-2395-4ad0-9c3b-ef18b3f142af"), 1, null, DataFreshness.Waiting, null) { ManagedMatch = match };
         ImmutableArray<PlayerState> players = [
             Player("p1", "Aster", TeamSide.CounterTerrorists, 1, 100, "m4a1_silencer", 17, 3, 8),

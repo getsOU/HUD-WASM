@@ -1,8 +1,26 @@
-<section lang="en" class="presentation broadcast-scene postmatch-scene"><SceneHeader Title="Results" Context="Context" />
-    <div class="scene-body">
-    <MatchDuel Context="Context" />
-    @if (Context.SeriesWinner is { } winner) { <div class="series-winner">SERIES WINNER <strong>@winner</strong></div> }
-    <MapSeries Context="Context" /><h3>Current player statistics</h3><StatisticsTable Context="Context" />
-    </div>
-</section>
-@code { [Parameter] public BroadcastContext Context { get; set; } = BroadcastContext.Empty; }
+@if (Context.Match?.PresentationResult is { } result)
+{
+    <section lang="en" class="presentation broadcast-scene postmatch-scene">
+        <SceneHeader Title="Results" Context="Context" Result="result" />
+        <div class="scene-body">
+            <div class="match-duel">
+                @Team(result.TeamA, result.ScoreA > result.ScoreB)
+                <div class="duel-score">
+                    <span>FINAL SCORE</span>
+                    <strong>@result.ScoreA <span>:</span> @result.ScoreB</strong>
+                    <small>@MatchStartView.Timestamp(result.CompletedAt)</small>
+                </div>
+                @Team(result.TeamB, result.ScoreB > result.ScoreA)
+            </div>
+        </div>
+    </section>
+}
+@code {
+    [Parameter] public BroadcastContext Context { get; set; } = BroadcastContext.Empty;
+
+    private RenderFragment Team(ManagedTeam team, bool winner) => @<div class="duel-team">
+        <ImageTile Source="@Context.ResolveMedia(team.Logo)" Label="@team.Name" Class="duel-logo" />
+        <h2>@team.Name</h2>
+        @if (winner) { <span class="map-winner">MAP WINNER</span> }
+    </div>;
+}

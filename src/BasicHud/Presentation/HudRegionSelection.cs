@@ -3,7 +3,7 @@ using SOU.Live.Contracts;
 
 namespace BasicHud.Presentation;
 
-public enum HudArea { Resources, Shell, Scoreboard, Mvp, History, Radar, Series, Killfeed, CtRoster, TRoster, Player, Observed, Waiting, Sponsors, Production, Presentation, Cameras }
+public enum HudArea { Resources, Shell, Scoreboard, Mvp, History, Radar, Series, Killfeed, CtRoster, TRoster, Player, Observed, Waiting, Sponsors, Production, Presentation, Result, Cameras }
 
 /// <summary>Presentation dependencies only; the frame is read after a selection changes.</summary>
 public sealed class HudRegionSelection(HudSessionSnapshot<HudOptions> frame, object?[] dependencies)
@@ -92,7 +92,8 @@ public sealed class HudRegionSelection(HudSessionSnapshot<HudOptions> frame, obj
                 break;
             case HudArea.Shell:
                 foreach (var name in new[] { "scene", "horizontalPlayercards", "hideRosters", "hideObservedPlayer", "hideRadar", "hideKillfeed", "hideRoundHistory", "hideSeries", "hideSponsors" }) Field("display", name);
-                values.Add(graph?.ObservedPlayer is not null); break;
+                values.Add(graph?.ObservedPlayer is not null);
+                values.Add((graph?.ManagedMatch ?? graph?.GameMatch)?.PresentationResult is not null); break;
             case HudArea.Cameras:
                 Match(); values.Add(info?.Map); values.Add(graph?.ObservedPlayer?.Identity.SteamId);
                 foreach (var name in new[] { "scene", "agentsOnly", "hideObservedPlayer", "hideRosters" }) Field("display", name);
@@ -163,6 +164,10 @@ public sealed class HudRegionSelection(HudSessionSnapshot<HudOptions> frame, obj
                 values.Add(graph?.Info is not null); break;
             case HudArea.Sponsors: Match(); Section("branding"); Field("display", "hideSponsors"); break;
             case HudArea.Production: Section("production"); break;
+            case HudArea.Result:
+                values.Add((graph?.ManagedMatch ?? graph?.GameMatch)?.PresentationResult);
+                Field("production", "title"); Field("production", "subtitle"); Field("branding", "logo");
+                break;
             case HudArea.Presentation:
                 // Presentation views consume broad statistics, but not motion or provider timestamps.
                 values.Add(info is null ? null : info with { Provider = null }); Match();

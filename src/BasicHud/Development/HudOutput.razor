@@ -5,6 +5,7 @@
 @{
     var context = Context;
     var scene = SceneSelection.Resolve(Navigation.ToBaseRelativePath(Navigation.Uri), Options.Scene);
+    if (scene == "postmatch" && context.Match?.PresentationResult is null) return;
 }
 <main class="viewport">
     <div class="hud scene-@scene @(scene == "live-portrait" ? "scene-live" : "") @(Options.HorizontalPlayercards && scene != "live-portrait" ? "rosters-horizontal" : "") @(LowerThirdVisible ? "has-lower-third" : "")" aria-label="sOU Default HUD">
@@ -36,7 +37,7 @@
                 case var recorded when RecordingData.IsView(recorded): <RecordingView View="@recorded" Context="context" /> break;
             }
         }
-        <LiveBranding Context="context" ShowSponsors="Options.ShowSponsors" />
+        <LiveBranding ResultScene="@(scene == "postmatch")" Context="context" ShowSponsors="Options.ShowSponsors" />
         <ProductionLayer Context="context" LowerThirdVisible="@(LowerThirdVisible)" />
     </div>
 </main>

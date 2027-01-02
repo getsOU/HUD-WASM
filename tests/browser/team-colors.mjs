@@ -6,10 +6,18 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 const tool=path.resolve(sdkToolPath);
 const packagePath=path.resolve(process.argv[2]);const fixture=JSON.parse(await readFile('tests/fixtures/recording-showcase.json','utf8'));
-const first=structuredClone(fixture.snapshots[0]),second=structuredClone(first),unknown=structuredClone(first);
+const first=structuredClone(fixture.snapshots[0]);
+first.managedMatch.presentationResult={matchId:first.managedMatch.id,map:'de_nuke',teamA:first.managedMatch.teamA,teamB:first.managedMatch.teamB,scoreA:13,scoreB:7,competition:null,completedAt:'2026-11-06T14:00:00Z'};
+const second=structuredClone(first),unknown=structuredClone(first);
 second.managedMatch.ct.teamId='example-alpha';second.managedMatch.t.teamId='example-bravo';second.game.managedMatch=second.managedMatch;
 second.game.players.forEach(p=>p.side=p.side==='counterTerrorists'?'terrorists':p.side==='terrorists'?'counterTerrorists':p.side);second.game.observedPlayer=second.game.players[0];
 unknown.managedMatch.ct.status='unknown';unknown.managedMatch.t.status='unknown';unknown.game.managedMatch=unknown.managedMatch;
+// Coverage labels only appear for rounds with unequal sample sizes.
+for (const checkpoint of fixture.recordingSnapshot.roundHistory.rounds[1].checkpoints) {
+  const index = checkpoint.players.findIndex(player => player.teamId === 'example-bravo');
+  assert(index >= 0);
+  checkpoint.players.splice(index, 1);
+}
 fixture.snapshots=[first,second,unknown];fixture.loop=false;
 await mkdir('artifacts',{recursive:true});const scratch=await mkdtemp(path.resolve('artifacts/team-colors-browser-')),fixturePath=path.join(scratch,'fixture.json');await writeFile(fixturePath,JSON.stringify(fixture));
 const manifest=JSON.parse(await readFile(path.join(packagePath,'hud.json'),'utf8'));
@@ -27,7 +35,9 @@ try{
  const rgb=async(locator,property='color')=>locator.evaluate((e,p)=>getComputedStyle(e)[p],property);
  const steam=first.game.players[0].steamId,ct='rgb(182, 222, 245)',t='rgb(238, 225, 160)';
  const checkViews=async(alpha,beta)=>{
-  for(const view of ['prematch','break','veto','postmatch']){await visit(view);await hud.locator('.duel-team h2').first().waitFor();assert.equal(await rgb(hud.locator('.duel-team h2').first()),alpha,view+' team A');assert.equal(await rgb(hud.locator('.duel-team h2').nth(1)),beta,view+' team B');}
+  for(const view of ['prematch','break','veto']){await visit(view);await hud.locator('.duel-team h2').first().waitFor();assert.equal(await rgb(hud.locator('.duel-team h2').first()),alpha,view+' team A');assert.equal(await rgb(hud.locator('.duel-team h2').nth(1)),beta,view+' team B');}
+  await visit('postmatch');
+  for(const name of await hud.locator('.duel-team h2').all())assert.equal(await rgb(name),'rgb(255, 255, 255)','saved teams are independent of live sides');
   await visit('lineups');await hud.locator('.lineup-team .player-card').first().waitFor();assert.equal(await rgb(hud.locator('.lineup-team h2').first()),alpha);
   await visit('round-compare');assert.equal(await rgb(hud.locator(`[data-player="${steam}"]`),'borderLeftColor'),alpha);
   await visit('round-buys');assert.equal(await rgb(hud.locator('.buy-team').first(),'borderTopColor'),alpha);

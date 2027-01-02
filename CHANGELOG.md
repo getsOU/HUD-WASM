@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.7 - 2027-01-02
+
+- Keep the final map score, teams and logos on screen through warmup and reconnects until the operator clears the result.
+- Highlight the map winner and show the competition and local finish time. Keep live player stats in the Statistics view.
+- Match CS2 outlines, smoke, grenade trails and player labels to the HUD palette. Show HP in orange at 50 or below and red at 25 or below.
+- Update the sOU HUD SDK, Blazor adapter, live contracts and packaging tool to 0.3.1.
+
 ## 0.5.6 - 2026-12-31
 
 - Smooth radar movement for thrown utility and dropped C4 using the timing of each object's position updates.

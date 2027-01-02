@@ -38,6 +38,11 @@ snapshot.managedMatch.competition = {
 };
 snapshot.managedMatch.teamA.name = "Example Alpha";
 snapshot.managedMatch.teamB.name = "Example Bravo";
+snapshot.managedMatch.presentationResult = {
+    matchId: snapshot.managedMatch.id, map: "de_nuke",
+    teamA: snapshot.managedMatch.teamA, teamB: snapshot.managedMatch.teamB,
+    scoreA: 7, scoreB: 13, competition: "Demo League", completedAt: "2026-11-06T14:00:00Z",
+};
 snapshot.managedMatch.vetos = [
     "Dust2",
     "Mirage",
@@ -172,14 +177,14 @@ try {
                     (await hud.locator(".lineup-team .player-card").count()) ===
                     10,
             );
-        if (["statistics", "postmatch"].includes(view))
+        if (view === "statistics")
             await until(
                 async () =>
                     (await hud
                         .locator(".statistics-table tbody tr")
                         .count()) === 10,
             );
-        if (["prematch", "break", "veto"].includes(view))
+        if (["prematch", "break", "veto", "postmatch"].includes(view))
             await hud.locator(".duel-team h2").first().waitFor();
         if (view === "spotlight")
             await hud.locator(".player-card").first().waitFor();

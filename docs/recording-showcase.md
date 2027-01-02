@@ -36,7 +36,7 @@ Panel-only presentation changes use already loaded data. Only the active view's 
 
 ## SDK and lifecycle
 
-The HUD uses the published `0.3.0` NuGet packages for desktop 0.3.42
+The HUD uses the published `0.3.1` NuGet packages for desktop 0.4.0
 or newer. Project NuGet.Config uses nuget.org and a separate
 `artifacts/nuget-packages` cache, with public package hashes in the lock
 files. Build.ps1 invokes the public tool from `artifacts/published-sdk-tools`
@@ -71,7 +71,7 @@ capability result.
 
 ```powershell
 pwsh ./scripts/Build.ps1 -OutputDirectory artifacts/published-compatible-2026-11-16
-$sdkTool = "artifacts/published-sdk-tools/.store/sou.hud.tool/0.3.0/sou.hud.tool/0.3.0/tools/net10.0/any/SOU.Hud.Tool.dll"
+$sdkTool = "artifacts/published-sdk-tools/.store/sou.hud.tool/0.3.1/sou.hud.tool/0.3.1/tools/net10.0/any/SOU.Hud.Tool.dll"
 dotnet $sdkTool fixtures validate tests/fixtures/recording-showcase.json
 dotnet $sdkTool dev artifacts/published-compatible-2026-11-16/package --port 0 --fixture tests/fixtures/recording-showcase.json
 node tests/browser/recording.mjs artifacts/published-compatible-2026-11-16/package

@@ -11,9 +11,9 @@ Only the `SOU_CREATOR_API_KEY` repository secret is needed. Future published tag
 upload automatically; the manual **Upload release to sOU** workflow also accepts
 existing release tags without rebuilding their immutable packages. sOU publishes approved uploads. Other uploads appear in the review queue.
 
-A public C#/Blazor WebAssembly reference project for a complete CS2 broadcast: live HUD, prematch, real lineups, map veto, break, results, statistics and player spotlight. Modular components consume the published **SOU.Hud.Sdk**, **SOU.Hud.Sdk.Blazor** and **SOU.Live.Contracts** NuGet packages `0.3.0` from nuget.org; no private application source is required.
+A public C#/Blazor WebAssembly reference project for a complete CS2 broadcast: live HUD, prematch, real lineups, map veto, break, results, statistics and player spotlight. Modular components consume the published **SOU.Hud.Sdk**, **SOU.Hud.Sdk.Blazor** and **SOU.Live.Contracts** NuGet packages `0.3.1` from nuget.org; no private application source is required.
 
-The working source now targets **HUD API v3** and requires sOU desktop **0.3.42 or newer**. Version 0.4.19 introduces this migration; historical releases through 0.4.18 remain API v2.
+The working source targets **HUD API v3** with [sOU Desktop 0.4.0 or newer](https://www.getsou.app/docs/hud-api#sdk-v3-runtime). The native CS2 color profile requires Desktop 0.4.8.10 or newer. Historical releases through 0.4.18 remain API v2.
 
 The current source imports 81 weapon, grenade, status and killfeed SVGs from [JohnTimmermann/OpenHud-React-Hud](https://github.com/JohnTimmermann/OpenHud-React-Hud/tree/b2c1cedc4f03e0a1df86c9be6f9794ce0a7f8cc0). Dedicated skull and burning symbols replace the previous status art. Symbols absent from that reference retain their existing local assets; radar artwork is unchanged. Artwork remains unchanged, with newly measured optical sizing; Flashbang adds a missing SVG namespace for standalone browser loading. See [source and license details](LICENSES/OPENHUD-ICONS.md). These changes ship in 0.4.11; previous release packages remain unchanged.
 
@@ -29,7 +29,7 @@ The screenshot shows the actual packaged renderer with synthetic HUD data in an 
 
 The installed HUD is named **sOU Default HUD**; its stable package ID remains `sou-basic-wasm`.
 
-1. Download `sou-basic-wasm-0.5.6.souhud` and its SHA-256 file from [Releases](https://github.com/getsOU/HUD-WASM/releases).
+1. Download `sou-basic-wasm-0.5.7.souhud` and its SHA-256 file from [Releases](https://github.com/getsOU/HUD-WASM/releases).
 2. In the [sOU desktop app](https://www.getsou.app/get-sou), choose **HUDs → Paket importieren**, select the package and install it.
 3. Select the HUD and **Ansicht**, then copy the address for an OBS Browser Source or open the CS2 output. Use **1920 × 1080** and a transparent browser background. Use sOU's actual address rather than guessing the local port.
 4. Open its **Panel** and save/apply any captions, scene choices, references or images. All Hide checkboxes are unchecked by default: components stay enabled unless explicitly hidden.
@@ -47,11 +47,11 @@ Live playercards show positive SDK-provided round kills as a vertical icon stack
 
 The round MVP card sits below the matchbar at the same width, with the same proportional gap as the vertical player cards (12 px at 1920 px HUD width). Both areas have no outside border and use the same neutral HUD-blue background. There is no separate round-winner banner. The card appears only after an unambiguous MVP-counter increase has been observed and displays the completed round's kills and damage. Bundled Motion reveals it over 420 ms, with slightly staggered portrait/text movement and matching round-history motion. After eight seconds, including during pauses and after match end, it starts a 260 ms exit; the next freeze triggers that exit earlier. Repeated updates do not extend the display or reopen it during freeze. Reduced-motion preferences skip the movement. Live play, lost data continuity or changed session/map/match clear it immediately. Initial/stale/disconnected data and ambiguous counter jumps do not create an award; unavailable round statistics remain `—`.
 
-Version **0.5.6** uses protocol v3. Select the new version and reopen your outputs after installing. The main scene and sixteen subviews include **Roster left** and **Roster right**.
+Version **0.5.7** uses protocol v3. Select the new version and reopen your outputs after installing. The main scene and sixteen subviews include **Roster left** and **Roster right**.
 
 The additional **Live Hochkant** view uses a dedicated **1080 × 1920** composition around a transparent **1080 × 930** game window at **X 0 / Y 205**. The killfeed overlays the upper right of the game; a large MVP banner overlays its center when awarded. A compact observer floats centered over the lower game area. The lower HUD starts directly beneath the game, with complete player-card blocks vertically centered on the left/right around a central radar. Translucent card backgrounds keep the map visible underneath. The map series sits above the radar and animates out during live rounds while keeping its space reserved; competition and rotating sponsor logos overlay the upper-right game area above the killfeed. Its fixed subview runs alongside the normal live output; see [OBS setup](docs/views.md#live-hochkant).
 
-The current source declares matching CT blue (`#B6DEF5`) and T gold (`#EEE1A0`) in `hud.json` under `outlineColors`. With a supporting sOU/HLAE host, opening the HUD through **Über CS2 anzeigen** selects these colors for X-Ray/outlines, utility trails and derived smoke coloring. Browser/OBS output alone does not select the in-game palette. Trails and smoke created after the palette is applied use the colors; existing effects may retain their previous appearance. See the [sOU HLAE color documentation](https://www.getsou.app/docs/cs2-hlae#hud-farben).
+**CS2 colors.** Activate the native overlay through **Über CS2 anzeigen** on sOU Desktop 0.4.8.10 or newer. The [gameColors profile](https://www.getsou.app/docs/hud-paketformat#game-colors) in `hud.json` uses CT blue (`#B6DEF5`) and T gold (`#EEE1A0`) for X-Ray, smoke, trails, names, arrows, utility and voice. Weapons, C4 and kits are white. Money and active defuses are green. In-game health labels are red through 25 HP, orange from 26 to 50 and white above 50. Browser and OBS previews alone cannot change CS2 colors.
 
 [Changelog](CHANGELOG.md) · [Eight output views](docs/views.md) · [All panel fields](docs/panel.md) · [Feature/source matrix and limits](docs/features.md) · [Public author guide](https://www.getsou.app/docs/hud-entwicklung)
 
@@ -81,7 +81,7 @@ The live observer card can show the observed player’s camera. For a team view,
 
 ## Build, test and package
 
-Install **.NET SDK 10.0.405**, **Node.js 22+** and **PowerShell 7**. The application targets **.NET 10.0.16**. The build uses the public sOU SDK and HUD tool 0.3.0 from nuget.org. Project-local NuGet packages and the tool are cached under `artifacts/`. The checked-in lock files pin the package contents.
+Install **.NET SDK 10.0.405**, **Node.js 22+** and **PowerShell 7**. The application targets **.NET 10.0.16**. The build uses the public sOU SDK and HUD tool 0.3.1 from nuget.org. Project-local NuGet packages and the tool are cached under `artifacts/`. The checked-in lock files pin the package contents.
 
 ```powershell
 pwsh ./scripts/Build.ps1
@@ -90,8 +90,8 @@ pwsh ./scripts/Build.ps1
 The script restores pinned Sass dependencies, checks the compiled stylesheet against its SCSS sources, performs locked NuGet restore, restores the project-local public `SOU.Hud.Tool`, verifies formatting, runs focused model/lifecycle/metadata/region-selection tests and actual Razor image-error event checks, publishes Release WASM, packs and validates the HUD and writes a checksum:
 
 ```text
-artifacts/sou-basic-wasm-0.5.6.souhud
-artifacts/sou-basic-wasm-0.5.6.souhud.sha256
+artifacts/sou-basic-wasm-0.5.7.souhud
+artifacts/sou-basic-wasm-0.5.7.souhud.sha256
 ```
 
 Existing output directories/packages are never overwritten. Repeat in a fresh directory:

@@ -1,5 +1,7 @@
 @{
     var competition = Context.Match?.Competition;
+    if (ResultScene && (Context.Match?.PresentationResult is not { } result
+        || result.MatchId != Context.Match.Id || result.Competition != competition?.Name)) return;
     var logo = Context.ResolveMedia(competition?.Logo);
 }
 @if (logo is not null || ShowSponsors && Context.SponsorImages().Count > 0)
@@ -10,6 +12,7 @@
     </aside>
 }
 @code {
+    [Parameter] public bool ResultScene { get; set; }
     [Parameter] public BroadcastContext Context { get; set; } = BroadcastContext.Empty;
     [Parameter] public bool ShowSponsors { get; set; } = true;
 }
